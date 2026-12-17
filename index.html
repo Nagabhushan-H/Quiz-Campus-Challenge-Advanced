@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quiz Campus Challenge Advanced</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase app library. Check internet connection and reload.'"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase authentication library. Check internet connection and reload.'"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase database library. Check internet connection and reload.'"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef3fb;margin:0;padding:16px;color:#17233b}
 main{max-width:850px;margin:auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 18px #0001}
@@ -96,6 +96,8 @@ const firebaseConfig = {
 };
 const ORGANIZER_UID = "JQjafS3fv2dZVvo9xexSXwUnw4S2";
 const ORGANIZER_MODE = new URLSearchParams(location.search).get("mode") === "organizer";
+document.getElementById("status").textContent="Starting student/organizer session…";
+if(typeof firebase === "undefined"){document.getElementById("status").textContent="Firebase library did not load. Check internet connection, disable content blockers, and reload.";throw new Error("Firebase SDK unavailable");}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), root="advancedQuiz";
 let me=null,isAdmin=false,myProfile=null,questions={},answerKeys={},editingId=null;
@@ -326,11 +328,4 @@ function renderStudentQuestion(){
     $("questionText").textContent="Waiting for organizer to start…";$("options").innerHTML="";$("timer").textContent="";return;
   }
   const qid=currentState.currentQuestionId;
-  db.ref(root+"/questions/"+qid).once("value").then(s=>{
-    if(!currentState||currentState.currentQuestionId!==qid||currentState.status!=="running")return;
-    const q=s.val();if(!q){$("questionText").textContent="Question unavailable. Please wait.";return;}
-    $("levelText").textContent="Level: "+q.level;$("questionText").textContent=q.text;
-    const done=!!feedbackCache[qid]||!!window.submittedQuestions[qid];
-    $("options").innerHTML=(q.options||[]).map((o,i)=>`<button class="option" ${done?"disabled":""} onclick="submitAnswer(${i})">${"ABCD"[i]}. ${safe(o)}</button>`).join("");
-    $("feedback").innerHTML="";if(feedbackCache[qid])renderStudentFeedback();startTimer();
-  }).catch(e=>{$("questionText").textContent="Could not load questi
+  db.ref(root+"/questions/"+qid).o
