@@ -4,121 +4,180 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz Campus Challenge Advanced</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;padding:18px;color:#172554}
-.container{max-width:650px;margin:auto;background:white;padding:22px;border-radius:14px}
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#eef2ff;
+ margin:0;padding:15px;color:#172554
+}
+.container{
+ max-width:650px;margin:auto;background:white;
+ padding:22px;border-radius:15px;
+ box-shadow:0 4px 15px #0001
+}
 h1{text-align:center;color:#1d4ed8}
-input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:7px;font-size:16px}
+h2{color:#1e40af}
+input,button{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:8px;font-size:16px
+}
 input{border:1px solid #cbd5e1}
-button{border:0;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button{
+ border:0;background:#2563eb;color:white;
+ font-weight:bold;cursor:pointer
+}
 button:disabled{background:#94a3b8}
-.card{background:#eff6ff;padding:14px;margin:12px 0;border-radius:9px}
-.option{background:#e0e7ff;color:#172554;text-align:left}
+.secondary{background:#475569}
+.option{
+ background:#dbeafe;color:#172554;text-align:left
+}
+.card{
+ background:#eff6ff;padding:15px;
+ border-radius:10px;margin:12px 0
+}
 .hidden{display:none}
-#timer{font-size:28px;text-align:center;color:#dc2626;font-weight:bold}
-li{padding:6px}
+#timer{
+ font-size:30px;text-align:center;
+ color:#dc2626;font-weight:bold
+}
+.certificate{
+ border:7px double #1d4ed8;
+ padding:25px;text-align:center;
+ background:#fff
+}
+.certificate h1{color:#1d4ed8}
+@media print{
+ body{background:white;padding:0}
+ body *{visibility:hidden}
+ #certificate,#certificate *{visibility:visible}
+ #certificate{
+  display:block!important;position:absolute;
+  left:0;top:0;width:100%;padding:20px
+ }
+ #certificate button{display:none}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h1>Quiz Campus Challenge</h1>
 
 <section id="home">
-<button onclick="show('organizerLogin')">Organizer Login</button>
-<button onclick="show('student')">Join as Student</button>
+ <p style="text-align:center">Welcome to the Campus Quiz!</p>
+ <button onclick="show('organizerLogin')">Organizer Login</button>
+ <button onclick="show('student')">Join Quiz</button>
 </section>
 
 <section id="organizerLogin" class="hidden">
-<h2>Organizer Login</h2>
-<input id="email" type="email" placeholder="Organizer email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="organizerLogin()">Login</button>
-<button onclick="show('home')">Back</button>
+ <h2>Organizer Login</h2>
+ <input id="email" type="email" placeholder="Organizer email">
+ <input id="password" type="password" placeholder="Password">
+ <button onclick="organizerLogin()">Login</button>
+ <button class="secondary" onclick="show('home')">Back</button>
 </section>
 
 <section id="organizer" class="hidden">
-<h2>Organizer Dashboard</h2>
-<p>Create questions and display the joining QR code.</p>
-<button onclick="showQR()">Show Student QR Code</button>
-<div id="qrArea" class="card hidden">
-<p>Scan this QR code to join the quiz</p>
-<img id="qrImage" width="200" alt="Student joining QR code">
-<p id="joinAddress"></p>
-</div>
-<div class="card">
-<h3>Add Question</h3>
-<input id="question" placeholder="Enter question">
-<input id="op0" placeholder="Option 1">
-<input id="op1" placeholder="Option 2">
-<input id="op2" placeholder="Option 3">
-<input id="op3" placeholder="Option 4">
-<input id="correct" type="number" min="1" max="4" placeholder="Correct option number (1-4)">
-<button onclick="addQuestion()">Add Question</button>
-</div>
-<button onclick="startQuiz()">Start Quiz</button>
-<button onclick="nextQuestion()">Next Question</button>
-<button onclick="endQuiz()">End Quiz & Show Top 10</button>
-<div id="organizerStatus" class="card"></div>
-<button onclick="logout()">Logout</button>
+ <h2>Organizer Dashboard</h2>
+
+ <button onclick="showQR()">Display Student QR Code</button>
+
+ <div id="qrArea" class="card hidden">
+  <h3>Scan to Join</h3>
+  <img id="qrImage" width="220" alt="Joining QR code">
+  <p id="joinAddress"></p>
+ </div>
+
+ <div class="card">
+  <h3>Add Quiz Question</h3>
+  <input id="question" placeholder="Enter question">
+  <input id="op0" placeholder="Option 1">
+  <input id="op1" placeholder="Option 2">
+  <input id="op2" placeholder="Option 3">
+  <input id="op3" placeholder="Option 4">
+  <input id="correct" type="number" min="1" max="4"
+   placeholder="Correct option number (1-4)">
+  <button onclick="addQuestion()">Add Question</button>
+ </div>
+
+ <div class="card">
+  <h3>Quiz Controls</h3>
+  <button onclick="startQuiz()">Start Quiz</button>
+  <button onclick="nextQuestion()">Next Question</button>
+  <button onclick="endQuiz()">End Quiz</button>
+  <p id="organizerStatus">Quiz not started.</p>
+ </div>
+
+ <button class="secondary" onclick="logout()">Logout</button>
 </section>
 
 <section id="student" class="hidden">
-<h2>Student Registration</h2>
-<input id="studentName" placeholder="Your full name">
-<input id="studentUSN" placeholder="Your USN">
-<input id="studentBranch" placeholder="Your branch">
-<button onclick="registerStudent()">Join Quiz</button>
+ <h2>Student Registration</h2>
+ <p>Enter your details to participate.</p>
+ <input id="studentName" placeholder="Full Name">
+ <input id="studentUSN" placeholder="USN">
+ <input id="studentBranch" placeholder="Branch">
+ <button onclick="registerStudent()">Join Quiz</button>
+ <button class="secondary" onclick="show('home')">Back</button>
 </section>
 
 <section id="play" class="hidden">
-<h2 id="welcome"></h2>
-<div id="timer"></div>
-<div class="card">
-<h3 id="questionText">Waiting for organizer...</h3>
-<div id="options"></div>
-<p id="answerStatus"></p>
-</div>
-<div id="studentScore"></div>
+ <h2 id="welcome"></h2>
+ <div id="timer">Waiting...</div>
+ <div class="card">
+  <h3 id="questionText">Waiting for organizer to start...</h3>
+  <div id="options"></div>
+  <p id="answerStatus"></p>
+ </div>
+ <h3 id="studentScore">Total points: 0</h3>
 </section>
 
 <section id="leaderboard" class="hidden">
-<h2>🏆 Top 10 Students</h2>
-<ol id="topList"></ol>
-<p id="finalScore"></p>
-<button onclick="getCertificate()">Get Participation Certificate</button>
+ <h2>🏆 Top 10 Students</h2>
+ <ol id="topList"></ol>
+ <h3 id="finalScore"></h3>
+ <button onclick="getCertificate()">Get Participation Certificate</button>
 </section>
 
 <section id="certificate" class="hidden">
-<div class="card" style="text-align:center;border:5px double #1d4ed8;padding:25px">
-<h1>Certificate of Participation</h1>
-<p>This certificate is proudly presented to</p>
-<h2 id="certName"></h2>
-<p id="certDetails"></p>
-<p>for participating in</p>
-<h2>Quiz Campus Challenge</h2>
-<p>Congratulations!</p>
-</div>
-<button onclick="window.print()">Print / Save Certificate as PDF</button>
+ <div class="certificate">
+  <h1>Certificate of Participation</h1>
+  <p>This certificate is proudly presented to</p>
+  <h2 id="certName"></h2>
+  <p id="certDetails"></p>
+  <p>For participating in</p>
+  <h2>Quiz Campus Challenge</h2>
+  <p>Congratulations on your participation!</p>
+  <p id="certDate"></p>
+ </div>
+ <button onclick="window.print()">Print / Save as PDF</button>
+ <button class="secondary" onclick="show('leaderboard')">Back</button>
 </section>
+
 </div>
 
 <script>
-// Firebase configuration from your earlier project.
-// If this is a different Firebase project, replace these details.
+// YOUR NEW FIREBASE PROJECT
 const firebaseConfig = {
- apiKey: "AIzaSyDGq99femEiNGGdyXehz41e3ddRGfDKnsg",
- authDomain: "quiz-challenge-a500e.firebaseapp.com",
- databaseURL: "https://quiz-challenge-a500e-default-rtdb.firebaseio.com",
- projectId: "quiz-challenge-a500e",
- storageBucket: "quiz-challenge-a500e.firebasestorage.app",
- messagingSenderId: "43581074970",
- appId: "1:43581074970:web:c0aa4eb3662786986feba3"
+ apiKey: "AIzaSyDfd1Ez3UfRLZoz0CSl7d51AgSdq8lU6SY",
+ authDomain: "quiz-campus-challenge-advanced.firebaseapp.com",
+ databaseURL: "https://quiz-campus-challenge-advanced-default-rtdb.firebaseio.com",
+ projectId: "quiz-campus-challenge-advanced",
+ storageBucket: "quiz-campus-challenge-advanced.firebasestorage.app",
+ messagingSenderId: "228688939931",
+ appId: "1:228688939931:web:159a989e47807cbd156f3e",
+ measurementId: "G-7QKK4F42HR"
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
 const db = firebase.database();
 const quizRef = db.ref("advancedQuiz");
@@ -126,22 +185,34 @@ const quizRef = db.ref("advancedQuiz");
 let studentId = null;
 let studentData = null;
 let currentQuestion = -1;
+let questionStartedAt = 0;
 let timerInterval = null;
 let answered = false;
 let quizListener = null;
+let savedQuizId = null;
 
 function show(id){
- document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ document.querySelectorAll("body section")
+ .forEach(s=>s.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
 }
 
 function organizerLogin(){
- const e=document.getElementById("email").value.trim();
- const p=document.getElementById("password").value;
- if(!e||!p){alert("Enter email and password");return;}
- auth.signInWithEmailAndPassword(e,p)
- .then(()=>show("organizer"))
- .catch(err=>alert("Login failed: "+err.message));
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(!email||!password){
+  alert("Enter email and password.");
+  return;
+ }
+
+ auth.signInWithEmailAndPassword(email,password)
+ .then(()=>{
+  show("organizer");
+  document.getElementById("organizerStatus").textContent=
+   "Organizer logged in.";
+ })
+ .catch(e=>alert("Login failed: "+e.message));
 }
 
 function logout(){
@@ -151,74 +222,106 @@ function logout(){
 function showQR(){
  const url=location.origin+location.pathname+"?join=1";
  document.getElementById("qrImage").src=
- "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="+encodeURIComponent(url);
+ "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="+
+ encodeURIComponent(url);
  document.getElementById("joinAddress").textContent=url;
  document.getElementById("qrArea").classList.remove("hidden");
 }
 
 function addQuestion(){
  const q=document.getElementById("question").value.trim();
- const options=[0,1,2,3].map(i=>document.getElementById("op"+i).value.trim());
+ const options=[0,1,2,3].map(i=>
+  document.getElementById("op"+i).value.trim()
+ );
  const correct=Number(document.getElementById("correct").value)-1;
+
  if(!q||options.some(x=>!x)||correct<0||correct>3){
-  alert("Enter the question, all four options and correct option number (1-4).");
+  alert("Enter the question, four options and correct option (1-4).");
   return;
  }
+
  quizRef.child("questions").push({
   text:q,options:options,correct:correct
  }).then(()=>{
-  alert("Question added!");
-  ["question","op0","op1","op2","op3","correct"].forEach(id=>document.getElementById(id).value="");
- });
+  alert("Question added successfully!");
+  ["question","op0","op1","op2","op3","correct"]
+  .forEach(id=>document.getElementById(id).value="");
+ }).catch(e=>alert(e.message));
 }
 
 function startQuiz(){
  quizRef.update({
-  active:true,ended:false,current:-1,questionStartedAt:0
- });
- document.getElementById("organizerStatus").textContent="Quiz started. Press Next Question to show the first question.";
+  active:true,
+  ended:false,
+  current:-1,
+  questionStartedAt:0,
+  quizId:Date.now()
+ }).then(()=>{
+  document.getElementById("organizerStatus").textContent=
+   "Quiz started. Press Next Question to display the first question.";
+ }).catch(e=>alert(e.message));
 }
 
 function nextQuestion(){
  quizRef.child("questions").once("value").then(snap=>{
   const questions=snap.val();
-  if(!questions){alert("Add questions first.");return;}
-  const keys=Object.keys(questions);
+  if(!questions){
+   alert("Please add questions first.");
+   return;
+  }
+
   quizRef.child("current").once("value").then(s=>{
    const next=(s.val()??-1)+1;
-   if(next>=keys.length){alert("No more questions. End the quiz.");return;}
+   if(next>=Object.keys(questions).length){
+    alert("All questions completed. End the quiz.");
+    return;
+   }
+
    quizRef.update({
     current:next,
-    questionStartedAt:Date.now()
+    questionStartedAt:firebase.database.ServerValue.TIMESTAMP
    });
   });
  });
 }
 
 function endQuiz(){
- quizRef.update({active:false,ended:true});
- document.getElementById("organizerStatus").textContent="Quiz ended. The Top 10 leaderboard is available to students.";
+ quizRef.update({active:false,ended:true})
+ .then(()=>document.getElementById("organizerStatus")
+ .textContent="Quiz ended. Students can see the Top 10.");
 }
 
 function registerStudent(){
  const name=document.getElementById("studentName").value.trim();
  const usn=document.getElementById("studentUSN").value.trim();
  const branch=document.getElementById("studentBranch").value.trim();
- if(!name||!usn||!branch){alert("Enter your name, USN and branch.");return;}
+
+ if(!name||!usn||!branch){
+  alert("Enter your name, USN and branch.");
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9-]+$/.test(usn)){
+  alert("Please enter a valid USN.");
+  return;
+ }
 
  auth.signInAnonymously().then(cred=>{
   studentId=cred.user.uid;
   studentData={name,usn,branch,score:0};
-  return db.ref("advancedQuiz/participants/"+studentId).set(studentData);
+
+  return quizRef.child("participants/"+studentId).set(studentData);
  }).then(()=>{
-  document.getElementById("welcome").textContent="Welcome, "+name;
+  document.getElementById("welcome").textContent=
+   "Welcome, "+studentData.name;
   show("play");
   listenToQuiz();
- }).catch(err=>alert("Could not join: "+err.message));
+ }).catch(e=>alert("Unable to join: "+e.message));
 }
 
 function listenToQuiz(){
- if(quizListener) quizRef.off("value",quizListener);
+ if(quizListener)quizRef.off("value",quizListener);
+
  quizListener=snap=>{
   const data=snap.val();
   if(!data)return;
@@ -228,29 +331,35 @@ function listenToQuiz(){
    showLeaderboard();
    return;
   }
+
   if(!data.active)return;
 
   const questions=data.questions||{};
   const keys=Object.keys(questions);
   const index=data.current;
+
   if(index<0||index>=keys.length)return;
 
   if(currentQuestion!==index){
    currentQuestion=index;
    answered=false;
-   displayQuestion(questions[keys[index]],data.questionStartedAt,index);
-  }else{
-   updateTimer(data.questionStartedAt);
+   questionStartedAt=data.questionStartedAt;
+   displayQuestion(questions[keys[index]],index);
   }
  };
+
  quizRef.on("value",quizListener);
 }
 
-function displayQuestion(q,startedAt,index){
+function displayQuestion(q,index){
  document.getElementById("questionText").textContent=q.text;
  document.getElementById("answerStatus").textContent="";
+ document.getElementById("studentScore").textContent=
+  "Total points: "+(studentData.score||0);
+
  const area=document.getElementById("options");
  area.innerHTML="";
+
  q.options.forEach((option,i)=>{
   const b=document.createElement("button");
   b.className="option";
@@ -258,86 +367,145 @@ function displayQuestion(q,startedAt,index){
   b.onclick=()=>submitAnswer(i,q,index);
   area.appendChild(b);
  });
- updateTimer(startedAt);
+
+ updateTimer();
 }
 
-function updateTimer(startedAt){
+function updateTimer(){
  clearInterval(timerInterval);
+
  function tick(){
-  const remaining=Math.max(0,20-Math.floor((Date.now()-startedAt)/1000));
-  document.getElementById("timer").textContent=remaining+" seconds";
+  const elapsed=(Date.now()-questionStartedAt)/1000;
+  const remaining=Math.max(0,20-Math.floor(elapsed));
+
+  document.getElementById("timer").textContent=
+   remaining+" seconds";
+
   if(remaining<=0){
    clearInterval(timerInterval);
    disableOptions();
-   document.getElementById("answerStatus").textContent="Time is up!";
+
+   if(!answered){
+    answered=true;
+    document.getElementById("answerStatus").textContent=
+     "Time is up! No points awarded.";
+   }
   }
  }
+
  tick();
  timerInterval=setInterval(tick,250);
 }
 
 function disableOptions(){
- document.querySelectorAll("#options button").forEach(b=>b.disabled=true);
+ document.querySelectorAll("#options button")
+ .forEach(b=>b.disabled=true);
 }
 
 function submitAnswer(selected,q,index){
  if(answered)return;
+
+ const elapsed=(Date.now()-questionStartedAt)/1000;
+ if(elapsed>=20){
+  answered=true;
+  disableOptions();
+  document.getElementById("answerStatus").textContent=
+   "Time is up!";
+  return;
+ }
+
  answered=true;
  disableOptions();
  clearInterval(timerInterval);
 
- const elapsed=Math.floor((Date.now()-Number((window.questionStartedAt||0)))/1000);
- // Use the question start timestamp from Firebase for accurate timing.
- quizRef.child("questionStartedAt").once("value").then(s=>{
-  const seconds=Math.min(20,Math.max(0,Math.floor((Date.now()-s.val())/1000)));
-  let points=0;
-  if(selected===q.correct){
-   if(seconds<=4)points=1000;
-   else if(seconds<=8)points=900;
-   else if(seconds<=12)points=800;
-   else if(seconds<=16)points=700;
-   else points=500;
-  }
-  const answerRef=db.ref("advancedQuiz/answers/"+studentId+"/"+index);
-  answerRef.once("value").then(existing=>{
-   if(existing.exists())return;
-   answerRef.set({selected,points});
-   const scoreRef=db.ref("advancedQuiz/participants/"+studentId+"/score");
-   scoreRef.transaction(old=>(old||0)+points);
+ let points=0;
+
+ if(selected===q.correct){
+  if(elapsed<=4)points=1000;
+  else if(elapsed<=8)points=900;
+  else if(elapsed<=12)points=800;
+  else if(elapsed<=16)points=700;
+  else points=500;
+ }
+
+ const answerRef=quizRef.child(
+  "answers/"+studentId+"/"+index
+ );
+
+ answerRef.transaction(existing=>{
+  if(existing!==null)return;
+  return {
+   selected:selected,
+   points:points,
+   answeredAt:firebase.database.ServerValue.TIMESTAMP
+  };
+ }).then(result=>{
+  if(!result.committed){
    document.getElementById("answerStatus").textContent=
-    selected===q.correct?"Correct! You earned "+points+" points.":"Incorrect answer. 0 points.";
-   document.getElementById("studentScore").textContent="Points earned: "+points;
-  });
- });
+    "You have already answered this question.";
+   return;
+  }
+
+  return quizRef.child(
+   "participants/"+studentId+"/score"
+  ).transaction(old=>(old||0)+points);
+ }).then(result=>{
+  if(!result)return;
+
+  studentData.score=result.snapshot.val()||0;
+
+  document.getElementById("answerStatus").textContent=
+   selected===q.correct
+   ?"Correct! You earned "+points+" points."
+   :"Incorrect answer. 0 points.";
+
+  document.getElementById("studentScore").textContent=
+   "Total points: "+studentData.score;
+ }).catch(e=>alert(e.message));
 }
 
 function showLeaderboard(){
- db.ref("advancedQuiz/participants").once("value").then(snap=>{
+ quizRef.child("participants").once("value").then(snap=>{
   const all=Object.values(snap.val()||{});
+
   all.sort((a,b)=>(b.score||0)-(a.score||0));
+
   const top=all.slice(0,10);
   const list=document.getElementById("topList");
   list.innerHTML="";
+
   top.forEach(s=>{
    const li=document.createElement("li");
-   li.textContent=s.name+" ("+s.branch+") — "+(s.score||0)+" points";
+   li.textContent=s.name+" ("+s.branch+") — "+
+    (s.score||0)+" points";
    list.appendChild(li);
   });
+
   const mine=all.find(s=>s.usn===studentData.usn);
+
   document.getElementById("finalScore").textContent=
    "Your total score: "+(mine?mine.score:0)+" points";
+
   show("leaderboard");
  });
 }
 
 function getCertificate(){
- document.getElementById("certName").textContent=studentData.name;
+ if(!studentData)return;
+
+ document.getElementById("certName").textContent=
+  studentData.name;
+
  document.getElementById("certDetails").textContent=
   "USN: "+studentData.usn+" | Branch: "+studentData.branch;
+
+ document.getElementById("certDate").textContent=
+  "Date: "+new Date().toLocaleDateString("en-IN");
+
  show("certificate");
 }
 
-// QR link opens the student registration screen.
+// QR code opens the student registration page.
 if(new URLSearchParams(location.search).get("join")==="1"){
  show("student");
 }
