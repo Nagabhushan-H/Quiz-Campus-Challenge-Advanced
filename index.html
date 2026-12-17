@@ -15,7 +15,7 @@ button{background:#075ca8;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 button.secondary{background:#64748b}button.danger{background:#b42318}.card{background:#f3f6fb;padding:16px;border-radius:12px;margin:14px 0}
 .hidden{display:none!important}.option{background:#e8f0ff;color:#183b70;text-align:left}.good{color:#137333;font-weight:bold}.bad{color:#b42318;font-weight:bold}
 .small{font-size:13px;color:#536276}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.questionItem{padding:10px;border-bottom:1px solid #ddd}
-.certificate{border:8px double #b28a32;padding:28px;text-align:center;margin-top:18px}
+.certificate{border:8px double #b28a32;padding:28px;text-align:center;margin-top:18px;background:#fff;color:#17233b}.certificateLogo{display:block;width:125px;height:125px;object-fit:contain;margin:0 auto 14px}
 @media(max-width:560px){body{padding:8px}main{padding:16px}.row{gap:5px}}
 @media print{body{background:#fff;padding:0}main>*:not(#studentArea){display:none!important}#studentQuiz,#studentLeaderboard,#studentResults{display:none!important}#certificateArea{display:block!important}.certificate button{display:none!important}}
 </style>
@@ -79,6 +79,7 @@ button.secondary{background:#64748b}button.danger{background:#b42318}.card{backg
 <button class="secondary" onclick="organizerLogout()">Organizer Logout</button>
 </div>
 <div class="card"><h3>Registered Students</h3><div id="participantList"></div></div>
+<div class="card"><h3>Student Scores</h3><p class="small">Live scores by level and total points for every registered student.</p><div id="adminScores">Scores will appear when students answer questions.</div></div>
 </section>
 </main>
 
@@ -256,7 +257,12 @@ async function endQuiz(){
       rows.push({uid,name:p.name,usn:p.usn,branch:p.branch,score,correct});
     });
     rows.sort((a,b)=>b.score-a.score||b.correct-a.correct||String(a.name).localeCompare(String(b.name)));
-    const top={};rows.slice(0,10).forEach((r,i)=>top[r.uid]={...r,rank:i+1});
+    const top={};let previousScore=null,previousCorrect=null,rank=0;
+    rows.forEach((r,i)=>{
+      if(r.score!==previousScore||r.correct!==previousCorrect)rank=i+1;
+      previousScore=r.score;previousCorrect=r.correct;
+      if(rank<=10)top[r.uid]={...r,rank};
+    });
     await db.ref(root+"/leaderboard").set(top);alert("Quiz ended and results published.");
   }catch(e){alert("Could not publish results: "+e.message);}
 }
@@ -281,11 +287,29 @@ function listenAdminQuizState(){
     });
   });
 }
+let adminParticipants={}, adminFeedback={};
 function listenParticipants(){
   db.ref(root+"/participants").on("value",s=>{
-    const p=s.val()||{};const list=Object.values(p);
+    adminParticipants=s.val()||{};
+    const list=Object.values(adminParticipants);
     $("participantList").innerHTML=list.length?list.map(x=>`${safe(x.name)} — ${safe(x.usn)} — ${safe(x.branch)}`).join("<br>"):"No students registered yet.";
+    renderAdminScores();
   });
+  db.ref(root+"/feedback").on("value",s=>{adminFeedback=s.val()||{};renderAdminScores();});
+}
+function renderAdminScores(){
+  const people=adminParticipants||{}, feedback=adminFeedback||{};
+  const rows=Object.entries(people).map(([uid,p])=>{
+    const levels={Easy:0,Moderate:0,Hard:0};let total=0,correct=0;
+    Object.values(feedback[uid]||{}).forEach(f=>{
+      const pts=Number(f.points||0);total+=pts;if(f.isCorrect)correct++;
+      if(Object.prototype.hasOwnProperty.call(levels,f.level))levels[f.level]+=pts;
+    });
+    return {p,levels,total,correct};
+  }).sort((a,b)=>b.total-a.total||b.correct-a.correct||String(a.p.name).localeCompare(String(b.p.name)));
+  $("adminScores").innerHTML=rows.length
+    ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>#</th><th>Name / USN</th><th>Branch</th><th>Easy</th><th>Moderate</th><th>Hard</th><th>Total points</th><th>Correct</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${safe(r.p.name)}<br><span class="small">${safe(r.p.usn)}</span></td><td>${safe(r.p.branch)}</td><td>${r.levels.Easy}</td><td>${r.levels.Moderate}</td><td>${r.levels.Hard}</td><td><b>${r.total}</b></td><td>${r.correct}</td></tr>`).join("")}</tbody></table></div>`
+    : "No students registered yet.";
 }
 function listenStudentQuiz(){
   db.ref(root+"/quizState").on("value",s=>{currentState=s.val();renderStudentQuestion();});
@@ -309,44 +333,4 @@ function renderStudentQuestion(){
     const done=!!feedbackCache[qid]||!!window.submittedQuestions[qid];
     $("options").innerHTML=(q.options||[]).map((o,i)=>`<button class="option" ${done?"disabled":""} onclick="submitAnswer(${i})">${"ABCD"[i]}. ${safe(o)}</button>`).join("");
     $("feedback").innerHTML="";if(feedbackCache[qid])renderStudentFeedback();startTimer();
-  }).catch(e=>{$("questionText").textContent="Could not load question: "+e.message;});
-}
-async function submitAnswer(index){
-  if(!me||!currentState||currentState.status!=="running")return;
-  const qid=currentState.currentQuestionId;if(window.submittedQuestions[qid]||feedbackCache[qid])return;
-  window.submittedQuestions[qid]=true;$("options").querySelectorAll("button").forEach(b=>b.disabled=true);
-  try{await db.ref(root+"/submissions/"+qid+"/"+me.uid).set({selectedIndex:index,submittedAt:Date.now()});$("feedback").textContent="Answer submitted. Checking your answer…";}
-  catch(e){delete window.submittedQuestions[qid];alert("Answer could not be submitted: "+e.message);renderStudentQuestion();}
-}
-function renderStudentFeedback(){
-  if(!currentState||!currentState.currentQuestionId)return;const f=feedbackCache[currentState.currentQuestionId];if(!f)return;
-  $("feedback").innerHTML=f.isCorrect?`<p class="good">Correct answer! You earned ${Number(f.points||0)} points.</p>`:`<p class="bad">Wrong answer. You earned 0 points.</p><p><b>Correct answer:</b> ${safe(f.correctAnswer)}</p>`;
-  $("options").querySelectorAll("button").forEach(b=>b.disabled=true);
-}
-function startTimer(){
-  clearInterval(timerInterval);const start=Number(currentState.questionStartedAt||Date.now());
-  const tick=()=>{const left=Math.max(0,20-Math.floor((Date.now()-start)/1000));$("timer").textContent="Time remaining: "+left+" seconds";if(left===0){$("options").querySelectorAll("button").forEach(b=>b.disabled=true);clearInterval(timerInterval);}};
-  tick();timerInterval=setInterval(tick,500);
-}
-async function showStudentResults(){
-  if(resultsShown)return;resultsShown=true;clearInterval(timerInterval);show("studentQuiz",false);show("studentResults",true);
-  try{
-    const [qs,fs]=await Promise.all([db.ref(root+"/questions").once("value"),db.ref(root+"/feedback/"+me.uid).once("value")]);
-    const bank=qs.val()||{},fb=fs.val()||{},counts={Easy:{total:0,correct:0,points:0},Moderate:{total:0,correct:0,points:0},Hard:{total:0,correct:0,points:0}};
-    Object.entries(bank).forEach(([id,q])=>{if(counts[q.level]){counts[q.level].total++;const f=fb[id];if(f){if(f.isCorrect)counts[q.level].correct++;counts[q.level].points+=Number(f.points||0);}}});
-    let total=0,got=0,points=0,html="<h2>Your Quiz Results</h2>";
-    Object.entries(counts).forEach(([level,v])=>{total+=v.total;got+=v.correct;points+=v.points;html+=`<div class="card"><b>${level}: ${v.correct}/${v.total} correct</b><br>Points: ${v.points}</div>`;});
-    html+=`<h3>Total: ${got}/${total} correct</h3><h3>Total points: ${points}</h3><p class="good">Quiz completed!</p>`;
-    $("studentResults").innerHTML=html;
-    $("certificateArea").innerHTML=`<div class="certificate"><h1>Certificate of Participation</h1><p>This certificate is proudly presented to</p><h2>${safe(myProfile.name)}</h2><p>USN: ${safe(myProfile.usn)} | Branch: ${safe(myProfile.branch)}</p><p>for participating in Quiz Campus Challenge.</p><button onclick="window.print()">Print Certificate</button></div>`;
-  }catch(e){$("studentResults").textContent="Could not load results: "+e.message;}
-}
-function listenLeaderboard(){
-  db.ref(root+"/leaderboard").on("value",s=>{
-    const arr=Object.values(s.val()||{}).sort((a,b)=>Number(a.rank)-Number(b.rank));
-    $("studentLeaderboard").innerHTML="<h3>Top 10 Students</h3>"+(arr.length?arr.map(x=>`${x.rank}. ${safe(x.name)} — ${Number(x.score||0)} points`).join("<br>"):"Leaderboard will appear after the organizer ends the quiz.");
-  });
-}
-</script>
-</body>
-</html>
+  }).catch(e=>{$("questionText").textContent="Could not load questi
