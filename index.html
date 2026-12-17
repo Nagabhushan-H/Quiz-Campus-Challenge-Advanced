@@ -8,33 +8,22 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#eef3fb;margin:0;padding:16px;color:#17233b}
-main{max-width:850px;margin:auto;background:white;padding:22px;border-radius:14px;box-shadow:0 3px 18px #0001}
-h1,h2{text-align:center;color:#183b70}
-input,select,button{width:100%;padding:14px;margin:7px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:17px}
-button{background:#075ca8;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55}
-button.secondary{background:#64748b}
-button.danger{background:#b42318}
-.card{background:#f3f6fb;padding:16px;border-radius:12px;margin:14px 0}
-.hidden{display:none!important}
-.option{background:#e8f0ff;color:#183b70;text-align:left}
-.good{color:#137333;font-weight:bold}
-.bad{color:#b42318;font-weight:bold}
-.small{font-size:13px;color:#536276}
-.row{display:flex;gap:8px}
-.row>*{flex:1;min-width:0}
-.questionItem{padding:10px;border-bottom:1px solid #ddd}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef3fb;margin:0;padding:16px;color:#17233b}
+main{max-width:850px;margin:auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 3px 18px #0001}
+h1,h2{text-align:center;color:#183b70}input,select,button{width:100%;padding:14px;margin:7px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+button{background:#075ca8;color:#fff;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}
+button.secondary{background:#64748b}button.danger{background:#b42318}.card{background:#f3f6fb;padding:16px;border-radius:12px;margin:14px 0}
+.hidden{display:none!important}.option{background:#e8f0ff;color:#183b70;text-align:left}.good{color:#137333;font-weight:bold}.bad{color:#b42318;font-weight:bold}
+.small{font-size:13px;color:#536276}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.questionItem{padding:10px;border-bottom:1px solid #ddd}
 .certificate{border:8px double #b28a32;padding:28px;text-align:center;margin-top:18px}
 @media(max-width:560px){body{padding:8px}main{padding:16px}.row{gap:5px}}
-@media print{body{background:white;padding:0}main>*:not(#studentArea){display:none!important}#studentQuiz,#studentLeaderboard{display:none!important}#studentResults{display:none!important}#certificateArea{display:block!important}.certificate button{display:none!important}}
+@media print{body{background:#fff;padding:0}main>*:not(#studentArea){display:none!important}#studentQuiz,#studentLeaderboard,#studentResults{display:none!important}#certificateArea{display:block!important}.certificate button{display:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>Quiz Campus Challenge Advanced</h1>
-<p id="status" class="small">Connecting…</p>
+<p id="status" class="small">Loading…</p>
 
 <section id="studentRegister" class="hidden">
 <h2>Student Registration</h2>
@@ -42,30 +31,30 @@ button.danger{background:#b42318}
 <input id="studentName" placeholder="Your full name" autocomplete="name">
 <input id="studentUSN" placeholder="USN">
 <input id="studentBranch" placeholder="Branch">
-<button onclick="registerStudent()">Join Quiz</button>
+<button id="joinButton" onclick="registerStudent()">Join Quiz</button>
 </section>
 
 <section id="studentArea" class="hidden">
 <h2 id="studentWelcome"></h2>
 <div id="studentQuiz" class="card">
-<p id="levelText"></p>
-<h2 id="questionText">Waiting for organizer to start…</h2>
-<div id="options"></div>
-<p id="timer"></p>
-<div id="feedback"></div>
+<p id="levelText"></p><h2 id="questionText">Waiting for organizer to start…</h2>
+<div id="options"></div><p id="timer"></p><div id="feedback"></div>
 </div>
 <div id="studentResults" class="card hidden"></div>
 <div id="studentLeaderboard" class="card"></div>
 <div id="certificateArea"></div>
 </section>
 
+<!-- This section is displayed immediately on the organizer URL, before Firebase responds. -->
 <section id="organizerLogin" class="hidden">
 <h2>Organizer Login</h2>
 <p>Organizer access only.</p>
-<input id="adminEmail" type="email" placeholder="Organizer email" autocomplete="username">
-<input id="adminPassword" type="password" placeholder="Organizer password" autocomplete="current-password">
-<button onclick="organizerLogin()">Login as Organizer</button>
-<p class="small">This login page is available only through the organizer link.</p>
+<form id="organizerForm">
+<input id="adminEmail" type="email" placeholder="Organizer email" autocomplete="username" required>
+<input id="adminPassword" type="password" placeholder="Organizer password" autocomplete="current-password" required>
+<button id="loginButton" type="submit">Login as Organizer</button>
+</form>
+<p class="small">Use your organizer account. Students should use the normal student link.</p>
 </section>
 
 <section id="organizerArea" class="hidden">
@@ -73,26 +62,21 @@ button.danger{background:#b42318}
 <div class="card">
 <h3>Add / Edit Question</h3>
 <input id="qText" placeholder="Type the question">
-<input id="opt0" placeholder="Option A">
-<input id="opt1" placeholder="Option B">
-<input id="opt2" placeholder="Option C">
-<input id="opt3" placeholder="Option D">
+<input id="opt0" placeholder="Option A"><input id="opt1" placeholder="Option B">
+<input id="opt2" placeholder="Option C"><input id="opt3" placeholder="Option D">
 <div class="row">
 <select id="qCorrect"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>
 <select id="qLevel"><option>Easy</option><option>Moderate</option><option>Hard</option></select>
 </div>
-<button onclick="saveQuestion()">Save Question</button>
-<button class="secondary" onclick="clearQuestionForm()">Clear Form</button>
-<p class="small">Add as many questions as needed in each level. Correct answers are stored separately from the student question list.</p>
+<button onclick="saveQuestion()">Save Question</button><button class="secondary" onclick="clearQuestionForm()">Clear Form</button>
+<p class="small">Add as many questions as needed in each level.</p>
 </div>
-<div class="card"><h3>Question Bank</h3><div id="questionList"></div></div>
+<div class="card"><h3>Question Bank</h3><div id="questionCounts"></div><div id="questionList"></div></div>
 <div class="card">
-<h3>Quiz Controls</h3>
-<p id="adminProgress">No quiz started.</p>
-<button onclick="startQuiz()">Start / Restart Quiz</button>
-<button onclick="nextQuestion()">Next Question</button>
+<h3>Quiz Controls</h3><p id="adminProgress">No quiz started.</p>
+<button onclick="startQuiz()">Start / Restart Quiz</button><button onclick="nextQuestion()">Next Question</button>
 <button class="danger" onclick="endQuiz()">End Quiz and Publish Results</button>
-<button class="secondary" onclick="firebase.auth().signOut()">Organizer Logout</button>
+<button class="secondary" onclick="organizerLogout()">Organizer Logout</button>
 </div>
 <div class="card"><h3>Registered Students</h3><div id="participantList"></div></div>
 </section>
@@ -111,365 +95,258 @@ const firebaseConfig = {
 };
 const ORGANIZER_UID = "JQjafS3fv2dZVvo9xexSXwUnw4S2";
 const ORGANIZER_MODE = new URLSearchParams(location.search).get("mode") === "organizer";
-
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-const root = "advancedQuiz";
+const auth=firebase.auth(), db=firebase.database(), root="advancedQuiz";
+let me=null,isAdmin=false,myProfile=null,questions={},answerKeys={},editingId=null;
+let currentState=null,timerInterval=null,submissionRef=null,feedbackCache={},authBusy=false;
+const $=id=>document.getElementById(id);
+const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const levelOrder={Easy:0,Moderate:1,Hard:2};
+window.submittedQuestions={};
+let resultsShown=false;
 
-let me=null, isAdmin=false, myProfile=null, questions={}, answerKeys={}, editingId=null;
-let currentState=null, timerInterval=null, processedListener=null, feedbackCache={};
-let authTransition=false;
-const $ = id => document.getElementById(id);
-const show = (id,on=true) => $(id).classList.toggle("hidden",!on);
-const safe = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const levelOrder = {Easy:0,Moderate:1,Hard:2};
-
-function showOnlyCorrectArea(){
-  show("organizerLogin", ORGANIZER_MODE && !isAdmin && !me);
-  show("organizerArea", isAdmin);
-  show("studentRegister", !ORGANIZER_MODE && !isAdmin && !!me && !myProfile);
-  show("studentArea", !ORGANIZER_MODE && !isAdmin && !!me && !!myProfile);
+/* Show the correct entry screen immediately; do not wait for Firebase Auth. */
+if(ORGANIZER_MODE){
+  show("organizerLogin",true);show("studentRegister",false);show("studentArea",false);show("organizerArea",false);
+  $("status").textContent="Organizer login";
+}else{
+  show("organizerLogin",false);show("organizerArea",false);
+  $("status").textContent="Connecting student session…";
 }
 
-auth.onAuthStateChanged(async user=>{
-  if(authTransition)return;
-  me=user;
-  isAdmin=!!user && user.uid===ORGANIZER_UID;
+$("organizerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!ORGANIZER_MODE){alert("Open the organizer link to sign in.");return;}
+  const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
+  if(!email||!password){alert("Enter organizer email and password.");return;}
+  $("loginButton").disabled=true;$("loginButton").textContent="Signing in…";
+  try{
+    const credential=await auth.signInWithEmailAndPassword(email,password);
+    if(credential.user.uid!==ORGANIZER_UID){
+      await auth.signOut();
+      alert("This account is not authorized as the organizer.");
+      $("status").textContent="Organizer login required";
+    }
+  }catch(err){
+    alert("Organizer login failed: "+err.message);
+    $("status").textContent="Organizer login failed";
+  }finally{
+    $("loginButton").disabled=false;$("loginButton").textContent="Login as Organizer";
+  }
+});
 
-  // Keep the organizer login completely separate from the student link.
+auth.onAuthStateChanged(async user=>{
+  me=user;
   if(ORGANIZER_MODE){
-    if(user && !isAdmin){
-      authTransition=true;
-      try{await auth.signOut();}finally{authTransition=false;}
-      me=null;
-      showOnlyCorrectArea();
-      $("status").textContent="Organizer sign-in required";
+    if(user && user.uid!==ORGANIZER_UID){
+      try{await auth.signOut();}catch(e){}
+      me=null;isAdmin=false;
+      show("organizerLogin",true);show("organizerArea",false);
+      $("status").textContent="Organizer login required";
       return;
     }
-    $("status").textContent=isAdmin?"Organizer account connected":"Organizer sign-in required";
-    showOnlyCorrectArea();
+    isAdmin=!!user&&user.uid===ORGANIZER_UID;
+    show("organizerLogin",!isAdmin);show("organizerArea",isAdmin);
+    show("studentRegister",false);show("studentArea",false);
+    $("status").textContent=isAdmin?"Organizer account connected":"Organizer login";
     if(isAdmin){listenQuestions();listenParticipants();listenAdminQuizState();}
     return;
   }
 
-  // If an organizer opens the public student URL, do not show the dashboard.
-  if(isAdmin){
-    authTransition=true;
-    try{await auth.signOut();}finally{authTransition=false;}
-    me=null;isAdmin=false;
-    user=null;
-  }
+  /* Public student page never displays organizer login/dashboard. */
+  show("organizerLogin",false);show("organizerArea",false);
+  if(user&&user.uid===ORGANIZER_UID){try{await auth.signOut();}catch(e){}return;}
   if(!user){
     $("status").textContent="Connecting student session…";
     try{await auth.signInAnonymously();}
-    catch(e){$("status").textContent="Firebase connection error: "+e.message;}
+    catch(err){$("status").textContent="Firebase connection error: "+err.message+" (check Anonymous sign-in in Firebase Authentication)."}
     return;
   }
+  isAdmin=false;
   $("status").textContent="Student session connected";
   try{
-    await loadStudentProfile();
-    showOnlyCorrectArea();
-    if(myProfile){listenStudentQuiz();listenLeaderboard();}
-  }catch(e){
-    $("status").textContent="Could not load student profile: "+e.message;
-  }
+    const snap=await db.ref(root+"/participants/"+user.uid).once("value");
+    myProfile=snap.val();
+    if(myProfile){$("studentWelcome").textContent="Welcome, "+safe(myProfile.name);show("studentArea",true);show("studentRegister",false);listenStudentQuiz();listenLeaderboard();}
+    else{show("studentRegister",true);show("studentArea",false);}
+  }catch(err){$("status").textContent="Could not load student profile: "+err.message;}
 });
 
-async function organizerLogin(){
-  if(!ORGANIZER_MODE){alert("Please use the organizer link.");return;}
-  const email=$("adminEmail").value.trim();
-  const password=$("adminPassword").value;
-  if(!email||!password){alert("Enter organizer email and password.");return;}
-  try{
-    await auth.signInWithEmailAndPassword(email,password);
-  }catch(e){
-    alert("Organizer login failed: "+e.message);
-  }
-}
-
-async function loadStudentProfile(){
-  const snap=await db.ref(root+"/participants/"+me.uid).once("value");
-  myProfile=snap.val();
-  if(myProfile){
-    $("studentWelcome").textContent="Welcome, "+myProfile.name;
-  }
-}
+async function organizerLogout(){await auth.signOut();location.href=location.pathname+"?mode=organizer";}
 
 async function registerStudent(){
   if(!me||isAdmin||ORGANIZER_MODE)return;
-  const name=$("studentName").value.trim();
-  const usn=$("studentUSN").value.trim();
-  const branch=$("studentBranch").value.trim();
+  const name=$("studentName").value.trim(),usn=$("studentUSN").value.trim(),branch=$("studentBranch").value.trim();
   if(!name||!usn||!branch){alert("Please enter your name, USN and branch.");return;}
+  $("joinButton").disabled=true;
   try{
     await db.ref(root+"/participants/"+me.uid).set({name,usn,branch,registeredAt:Date.now()});
-    myProfile={name,usn,branch};
-    $("studentWelcome").textContent="Welcome, "+name;
-    showOnlyCorrectArea();
-    listenStudentQuiz();
-    listenLeaderboard();
-  }catch(e){alert("Could not register: "+e.message);}
+    myProfile={name,usn,branch};$("studentWelcome").textContent="Welcome, "+name;
+    show("studentRegister",false);show("studentArea",true);listenStudentQuiz();listenLeaderboard();
+  }catch(e){alert("Registration failed: "+e.message);}
+  finally{$("joinButton").disabled=false;}
 }
 
 function listenQuestions(){
   db.ref(root+"/questions").on("value",s=>{questions=s.val()||{};renderQuestionList();});
   db.ref(root+"/answerKeys").on("value",s=>{answerKeys=s.val()||{};});
 }
-
 function renderQuestionList(){
-  const arr=Object.entries(questions).sort((a,b)=>(levelOrder[a[1].level]??9)-(levelOrder[b[1].level]??9));
-  $("questionList").innerHTML=arr.length?arr.map(([id,q])=>
-    `<div class="questionItem"><b>${safe(q.level)}:</b> ${safe(q.text)}<br>
-    <button class="secondary" onclick="editQuestion('${id}')">Edit</button>
-    <button class="danger" onclick="deleteQuestion('${id}')">Delete</button></div>`).join(""):"No questions added yet.";
-  const counts={Easy:0,Moderate:0,Hard:0};
-  arr.forEach(([,q])=>{if(counts[q.level]!==undefined)counts[q.level]++;});
-  $("adminProgress").textContent=`Question bank: Easy ${counts.Easy}, Moderate ${counts.Moderate}, Hard ${counts.Hard}. Total ${arr.length}.`;
+  const arr=Object.entries(questions).sort((a,b)=>(levelOrder[a[1].level]??9)-(levelOrder[b[1].level]??9)||((a[1].order||0)-(b[1].order||0)));
+  const counts={Easy:0,Moderate:0,Hard:0};arr.forEach(([,q])=>{if(counts[q.level]!==undefined)counts[q.level]++;});
+  $("questionCounts").textContent=`Easy: ${counts.Easy} | Moderate: ${counts.Moderate} | Hard: ${counts.Hard} | Total: ${arr.length}`;
+  $("questionList").innerHTML=arr.length?arr.map(([id,q])=>`<div class="questionItem"><b>${safe(q.level)}:</b> ${safe(q.text)}<div class="row"><button class="secondary" onclick="editQuestion('${id}')">Edit</button><button class="danger" onclick="deleteQuestion('${id}')">Delete</button></div></div>`).join(""):"No questions added yet.";
 }
-
 async function saveQuestion(){
   if(!isAdmin)return;
-  const text=$("qText").value.trim();
-  const opts=[0,1,2,3].map(i=>$("opt"+i).value.trim());
-  const level=$("qLevel").value;
-  const correct=Number($("qCorrect").value);
+  const text=$("qText").value.trim(),opts=[0,1,2,3].map(i=>$("opt"+i).value.trim()),level=$("qLevel").value,correct=Number($("qCorrect").value);
   if(!text||opts.some(x=>!x)){alert("Enter the question and all four options.");return;}
   const id=editingId||db.ref(root+"/questions").push().key;
   try{
-    await db.ref(root+"/questions/"+id).set({text,options:opts,level,order:Date.now()});
+    await db.ref(root+"/questions/"+id).set({text,options:opts,level,order:editingId?(questions[id]?.order||Date.now()):Date.now()});
     await db.ref(root+"/answerKeys/"+id).set({correctIndex:correct,correctText:opts[correct]});
-    clearQuestionForm();
-    alert("Question saved.");
+    clearQuestionForm();alert("Question saved successfully.");
   }catch(e){alert("Save failed: "+e.message);}
 }
-
 function editQuestion(id){
-  const q=questions[id],k=answerKeys[id];
-  if(!q||!k){alert("Question or answer key is still loading. Try again.");return;}
-  editingId=id;
-  $("qText").value=q.text;
-  q.options.forEach((v,i)=>$("opt"+i).value=v);
-  $("qLevel").value=q.level;
-  $("qCorrect").value=k.correctIndex;
-  window.scrollTo({top:0,behavior:"smooth"});
+  const q=questions[id],k=answerKeys[id];if(!q||!k){alert("Question data is loading. Try again.");return;}
+  editingId=id;$("qText").value=q.text;(q.options||[]).forEach((v,i)=>$("opt"+i).value=v);
+  $("qLevel").value=q.level;$("qCorrect").value=k.correctIndex??0;window.scrollTo({top:0,behavior:"smooth"});
 }
-
 async function deleteQuestion(id){
   if(!isAdmin||!confirm("Delete this question?"))return;
-  try{
-    await db.ref(root+"/questions/"+id).remove();
-    await db.ref(root+"/answerKeys/"+id).remove();
-  }catch(e){alert("Delete failed: "+e.message);}
+  try{await db.ref(root+"/questions/"+id).remove();await db.ref(root+"/answerKeys/"+id).remove();}
+  catch(e){alert("Delete failed: "+e.message);}
 }
-
-function clearQuestionForm(){
-  editingId=null;
-  ["qText","opt0","opt1","opt2","opt3"].forEach(id=>$(id).value="");
-  $("qCorrect").value="0";
-  $("qLevel").value="Easy";
-}
-
-function orderedQuestions(){
-  return Object.entries(questions).sort((a,b)=>
-    ((levelOrder[a[1].level]??9)-(levelOrder[b[1].level]??9))||
-    ((a[1].order||0)-(b[1].order||0)));
-}
+function clearQuestionForm(){editingId=null;["qText","opt0","opt1","opt2","opt3"].forEach(id=>$(id).value="");$("qCorrect").value="0";$("qLevel").value="Easy";}
+function orderedQuestions(){return Object.entries(questions).sort((a,b)=>(levelOrder[a[1].level]??9)-(levelOrder[b[1].level]??9)||((a[1].order||0)-(b[1].order||0)));}
 
 async function startQuiz(){
-  if(!isAdmin)return;
-  const list=orderedQuestions();
-  if(!list.length){alert("Add questions first.");return;}
+  if(!isAdmin)return;const list=orderedQuestions();if(!list.length){alert("Add questions first.");return;}
   if(!confirm("Start or restart the quiz for all students?"))return;
   try{
-    // Clear child records individually so Firebase rules can authorize each path.
-    const [subSnap,feedSnap]=await Promise.all([
-      db.ref(root+"/submissions").once("value"),
-      db.ref(root+"/feedback").once("value")
-    ]);
+    const [subSnap,feedSnap]=await Promise.all([db.ref(root+"/submissions").once("value"),db.ref(root+"/feedback").once("value")]);
     const updates={};
-    Object.entries(subSnap.val()||{}).forEach(([qid,byStudent])=>{
-      Object.keys(byStudent||{}).forEach(uid=>updates["submissions/"+qid+"/"+uid]=null);
-    });
-    Object.entries(feedSnap.val()||{}).forEach(([uid,byQuestion])=>{
-      Object.keys(byQuestion||{}).forEach(qid=>updates["feedback/"+uid+"/"+qid]=null);
-    });
-    updates["leaderboard"]=null;
-    await db.ref(root).update(updates);
+    Object.entries(subSnap.val()||{}).forEach(([qid,byStudent])=>Object.keys(byStudent||{}).forEach(uid=>updates[`submissions/${qid}/${uid}`]=null));
+    Object.entries(feedSnap.val()||{}).forEach(([uid,byQuestion])=>Object.keys(byQuestion||{}).forEach(qid=>updates[`feedback/${uid}/${qid}`]=null));
+    updates.leaderboard=null;await db.ref(root).update(updates);
     await db.ref(root+"/quizState").set({status:"running",position:0,currentQuestionId:list[0][0],questionStartedAt:Date.now(),updatedAt:Date.now()});
+    window.submittedQuestions={};resultsShown=false;
   }catch(e){alert("Could not start quiz: "+e.message);}
 }
-
 async function nextQuestion(){
   if(!isAdmin)return;
-  const state=(await db.ref(root+"/quizState").once("value")).val();
-  if(!state||state.status!=="running"){alert("Start the quiz first.");return;}
-  const list=orderedQuestions(),next=Number(state.position||0)+1;
-  if(next>=list.length){alert("All questions have been shown. End the quiz to publish results.");return;}
-  await db.ref(root+"/quizState").set({status:"running",position:next,currentQuestionId:list[next][0],questionStartedAt:Date.now(),updatedAt:Date.now()});
+  try{
+    const state=(await db.ref(root+"/quizState").once("value")).val();
+    if(!state||state.status!=="running"){alert("Start the quiz first.");return;}
+    const list=orderedQuestions(),next=Number(state.position||0)+1;
+    if(next>=list.length){alert("All questions have been shown. End the quiz to publish results.");return;}
+    await db.ref(root+"/quizState").set({status:"running",position:next,currentQuestionId:list[next][0],questionStartedAt:Date.now(),updatedAt:Date.now()});
+  }catch(e){alert("Could not move to next question: "+e.message);}
 }
-
 async function endQuiz(){
-  if(!isAdmin||!confirm("End the quiz and publish results?"))return;
+  if(!isAdmin||!confirm("End quiz and publish results?"))return;
   try{
     await db.ref(root+"/quizState").update({status:"ended",endedAt:Date.now()});
-    const [ps,fs]=await Promise.all([
-      db.ref(root+"/participants").once("value"),
-      db.ref(root+"/feedback").once("value")
-    ]);
+    const [ps,fs]=await Promise.all([db.ref(root+"/participants").once("value"),db.ref(root+"/feedback").once("value")]);
     const people=ps.val()||{},feedback=fs.val()||{},rows=[];
     Object.entries(people).forEach(([uid,p])=>{
-      let score=0,correct=0;
-      Object.values(feedback[uid]||{}).forEach(f=>{score+=Number(f.points||0);if(f.isCorrect)correct++;});
+      let score=0,correct=0;Object.values(feedback[uid]||{}).forEach(f=>{score+=Number(f.points||0);if(f.isCorrect)correct++;});
       rows.push({uid,name:p.name,usn:p.usn,branch:p.branch,score,correct});
     });
-    rows.sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name));
-    const top={};
-    rows.slice(0,10).forEach((r,i)=>top[r.uid]={...r,rank:i+1});
-    await db.ref(root+"/leaderboard").set(top);
-    alert("Quiz ended and results published.");
+    rows.sort((a,b)=>b.score-a.score||b.correct-a.correct||String(a.name).localeCompare(String(b.name)));
+    const top={};rows.slice(0,10).forEach((r,i)=>top[r.uid]={...r,rank:i+1});
+    await db.ref(root+"/leaderboard").set(top);alert("Quiz ended and results published.");
   }catch(e){alert("Could not publish results: "+e.message);}
 }
-
 function listenAdminQuizState(){
   db.ref(root+"/quizState").on("value",s=>{
-    currentState=s.val();
-    if(!currentState||currentState.status!=="running")return;
-    const qid=currentState.currentQuestionId;
-    if(processedListener)processedListener.off();
-    processedListener=db.ref(root+"/submissions/"+qid);
-    processedListener.on("child_added",async snap=>{
+    currentState=s.val();const v=currentState;
+    $("adminProgress").textContent=v?`Quiz: ${v.status} | Question ${Number(v.position||0)+1} | ${v.currentQuestionId||""}`:"No quiz started.";
+    if(!v||v.status!=="running")return;
+    if(submissionRef)submissionRef.off();
+    const qid=v.currentQuestionId,started=Number(v.questionStartedAt||Date.now());
+    submissionRef=db.ref(root+"/submissions/"+qid);
+    submissionRef.on("child_added",async snap=>{
       const uid=snap.key,submission=snap.val();
-      const existing=await db.ref(root+"/feedback/"+uid+"/"+qid).once("value");
-      if(existing.exists())return;
-      const key=answerKeys[qid],q=questions[qid];
-      if(!key||!q)return;
-      const submittedAt=Number(submission.submittedAt||Date.now());
-      const elapsed=Math.max(0,submittedAt-Number(currentState.questionStartedAt||submittedAt))/1000;
-      const correct=Number(submission.selectedIndex)===Number(key.correctIndex);
-      let points=0;
-      if(correct){if(elapsed<=4)points=1000;else if(elapsed<=8)points=900;else if(elapsed<=12)points=800;else if(elapsed<=16)points=700;else if(elapsed<=20)points=500;}
-      await db.ref(root+"/feedback/"+uid+"/"+qid).set({isCorrect:correct,correctAnswer:key.correctText,selectedIndex:submission.selectedIndex,points,level:q.level,answeredAt:Date.now()});
+      try{
+        const existing=await db.ref(root+"/feedback/"+uid+"/"+qid).once("value");if(existing.exists())return;
+        const key=answerKeys[qid],q=questions[qid];if(!key||!q)return;
+        const elapsed=Math.max(0,Number(submission.submittedAt||Date.now())-started)/1000;
+        const correct=Number(submission.selectedIndex)===Number(key.correctIndex);
+        let points=0;if(correct){if(elapsed<=4)points=1000;else if(elapsed<=8)points=900;else if(elapsed<=12)points=800;else if(elapsed<=16)points=700;else if(elapsed<=20)points=500;}
+        await db.ref(root+"/feedback/"+uid+"/"+qid).set({isCorrect:correct,correctAnswer:key.correctText,selectedIndex:submission.selectedIndex,points,level:q.level,answeredAt:Date.now()});
+      }catch(e){console.error("Scoring error",e);}
     });
   });
-  db.ref(root+"/quizState").on("value",s=>{
-    const v=s.val();
-    if(v)$("adminProgress").textContent=`Quiz: ${v.status} | Question ${Number(v.position||0)+1} | ${v.currentQuestionId||""}`;
-  });
 }
-
 function listenParticipants(){
   db.ref(root+"/participants").on("value",s=>{
-    const p=s.val()||{};
-    $("participantList").innerHTML=Object.values(p).map(x=>`${safe(x.name)} — ${safe(x.usn)} — ${safe(x.branch)}`).join("<br>")||"No students registered yet.";
+    const p=s.val()||{};const list=Object.values(p);
+    $("participantList").innerHTML=list.length?list.map(x=>`${safe(x.name)} — ${safe(x.usn)} — ${safe(x.branch)}`).join("<br>"):"No students registered yet.";
   });
 }
-
 function listenStudentQuiz(){
-  db.ref(root+"/quizState").on("value",s=>{
-    currentState=s.val();
-    renderStudentQuestion();
-  });
+  db.ref(root+"/quizState").on("value",s=>{currentState=s.val();renderStudentQuestion();});
   db.ref(root+"/feedback/"+me.uid).on("value",s=>{
-    feedbackCache=s.val()||{};
-    renderStudentFeedback();
+    feedbackCache=s.val()||{};renderStudentFeedback();
     if(currentState&&currentState.status==="ended")showStudentResults();
   });
 }
-
 function renderStudentQuestion(){
   if(!myProfile)return;
   if(!currentState){$("questionText").textContent="Waiting for organizer to start…";return;}
   if(currentState.status==="ended"){showStudentResults();return;}
   if(currentState.status!=="running"){
-    $("questionText").textContent="Waiting for organizer to start…";
-    $("options").innerHTML="";
-    $("timer").textContent="";
-    return;
+    $("questionText").textContent="Waiting for organizer to start…";$("options").innerHTML="";$("timer").textContent="";return;
   }
   const qid=currentState.currentQuestionId;
   db.ref(root+"/questions/"+qid).once("value").then(s=>{
-    // Ignore an older fetch if the organizer has already moved on.
     if(!currentState||currentState.currentQuestionId!==qid||currentState.status!=="running")return;
-    const q=s.val();
-    if(!q){$("questionText").textContent="Question is not available. Please wait.";return;}
-    $("levelText").textContent="Level: "+q.level;
-    $("questionText").textContent=q.text;
-    const already=feedbackCache[qid];
-    const submitted=window.submittedQuestions[qid];
-    $("options").innerHTML=q.options.map((o,i)=>
-      `<button class="option" ${already||submitted?"disabled":""} onclick="submitAnswer(${i})">${"ABCD"[i]}. ${safe(o)}</button>`).join("");
-    $("feedback").innerHTML="";
-    if(already)renderStudentFeedback();
-    startTimer();
+    const q=s.val();if(!q){$("questionText").textContent="Question unavailable. Please wait.";return;}
+    $("levelText").textContent="Level: "+q.level;$("questionText").textContent=q.text;
+    const done=!!feedbackCache[qid]||!!window.submittedQuestions[qid];
+    $("options").innerHTML=(q.options||[]).map((o,i)=>`<button class="option" ${done?"disabled":""} onclick="submitAnswer(${i})">${"ABCD"[i]}. ${safe(o)}</button>`).join("");
+    $("feedback").innerHTML="";if(feedbackCache[qid])renderStudentFeedback();startTimer();
   }).catch(e=>{$("questionText").textContent="Could not load question: "+e.message;});
 }
-
-window.submittedQuestions={};
-
 async function submitAnswer(index){
   if(!me||!currentState||currentState.status!=="running")return;
-  const qid=currentState.currentQuestionId;
-  if(window.submittedQuestions[qid]||feedbackCache[qid])return;
-  window.submittedQuestions[qid]=true;
-  $("options").querySelectorAll("button").forEach(b=>b.disabled=true);
-  try{
-    await db.ref(root+"/submissions/"+qid+"/"+me.uid).set({selectedIndex:index,submittedAt:Date.now()});
-    $("feedback").textContent="Answer submitted. Checking your answer…";
-  }catch(e){
-    alert("Answer could not be submitted: "+e.message);
-    delete window.submittedQuestions[qid];
-    renderStudentQuestion();
-  }
+  const qid=currentState.currentQuestionId;if(window.submittedQuestions[qid]||feedbackCache[qid])return;
+  window.submittedQuestions[qid]=true;$("options").querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{await db.ref(root+"/submissions/"+qid+"/"+me.uid).set({selectedIndex:index,submittedAt:Date.now()});$("feedback").textContent="Answer submitted. Checking your answer…";}
+  catch(e){delete window.submittedQuestions[qid];alert("Answer could not be submitted: "+e.message);renderStudentQuestion();}
 }
-
 function renderStudentFeedback(){
-  if(!currentState||!currentState.currentQuestionId)return;
-  const f=feedbackCache[currentState.currentQuestionId];
-  if(!f)return;
-  $("feedback").innerHTML=f.isCorrect
-    ?`<p class="good">Correct answer! You earned ${Number(f.points||0)} points.</p>`
-    :`<p class="bad">Wrong answer. You earned 0 points.</p><p><b>Correct answer:</b> ${safe(f.correctAnswer)}</p>`;
+  if(!currentState||!currentState.currentQuestionId)return;const f=feedbackCache[currentState.currentQuestionId];if(!f)return;
+  $("feedback").innerHTML=f.isCorrect?`<p class="good">Correct answer! You earned ${Number(f.points||0)} points.</p>`:`<p class="bad">Wrong answer. You earned 0 points.</p><p><b>Correct answer:</b> ${safe(f.correctAnswer)}</p>`;
   $("options").querySelectorAll("button").forEach(b=>b.disabled=true);
 }
-
 function startTimer(){
-  clearInterval(timerInterval);
-  const start=Number(currentState.questionStartedAt||Date.now());
-  const tick=()=>{
-    const left=Math.max(0,20-Math.floor((Date.now()-start)/1000));
-    $("timer").textContent="Time remaining: "+left+" seconds";
-    if(left===0){
-      $("options").querySelectorAll("button").forEach(b=>b.disabled=true);
-      clearInterval(timerInterval);
-    }
-  };
-  tick();
-  timerInterval=setInterval(tick,500);
+  clearInterval(timerInterval);const start=Number(currentState.questionStartedAt||Date.now());
+  const tick=()=>{const left=Math.max(0,20-Math.floor((Date.now()-start)/1000));$("timer").textContent="Time remaining: "+left+" seconds";if(left===0){$("options").querySelectorAll("button").forEach(b=>b.disabled=true);clearInterval(timerInterval);}};
+  tick();timerInterval=setInterval(tick,500);
 }
-
-let resultsShownForEnd=false;
 async function showStudentResults(){
-  if(resultsShownForEnd)return;
-  resultsShownForEnd=true;
-  clearInterval(timerInterval);
-  show("studentQuiz",false);
-  show("studentResults",true);
+  if(resultsShown)return;resultsShown=true;clearInterval(timerInterval);show("studentQuiz",false);show("studentResults",true);
   try{
-    const [qs,fs]=await Promise.all([
-      db.ref(root+"/questions").once("value"),
-      db.ref(root+"/feedback/"+me.uid).once("value")
-    ]);
-    const bank=qs.val()||{},fb=fs.val()||{};
-    const counts={Easy:{total:0,correct:0,points:0},Moderate:{total:0,correct:0,points:0},Hard:{total:0,correct:0,points:0}};
-    Object.entries(bank).forEach(([id,q])=>{
-      if(counts[q.level]){
-        counts[q.level].total++;
-        const f=fb[id];
-        if(f){if(f.isCorrect)counts[q.level].correct++;counts[q.level].points+=Number(f.points||0);}
-      }
-    });
+    const [qs,fs]=await Promise.all([db.ref(root+"/questions").once("value"),db.ref(root+"/feedback/"+me.uid).once("value")]);
+    const bank=qs.val()||{},fb=fs.val()||{},counts={Easy:{total:0,correct:0,points:0},Moderate:{total:0,correct:0,points:0},Hard:{total:0,correct:0,points:0}};
+    Object.entries(bank).forEach(([id,q])=>{if(counts[q.level]){counts[q.level].total++;const f=fb[id];if(f){if(f.isCorrect)counts[q.level].correct++;counts[q.level].points+=Number(f.points||0);}}});
     let total=0,got=0,points=0,html="<h2>Your Quiz Results</h2>";
-    Object.entries(counts).forEach(([level,v])=>{
-      total+=v.total;got+=v.correct;points+=v.points;
-      html+=`<div cla
+    Object.entries(counts).forEach(([level,v])=>{total+=v.total;got+=v.correct;points+=v.points;html+=`<div class="card"><b>${level}: ${v.correct}/${v.total} correct</b><br>Points: ${v.points}</div>`;});
+    html+=`<h3>Total: ${got}/${total} correct</h3><h3>Total points: ${points}</h3><p class="good">Quiz completed!</p>`;
+    $("studentResults").innerHTML=html;
+    $("certificateArea").innerHTML=`<div class="certificate"><h1>Certificate of Participation</h1><p>This certificate is proudly presented to</p><h2>${safe(myProfile.name)}</h2><p>USN: ${safe(myProfile.usn)} | Branch: ${safe(myProfile.branch)}</p><p>for participating in Quiz Campus Challenge.</p><button onclick="window.print()">Print Certificate</button></div>`;
+  }catch(e){$("studentResults").textContent="Could not load results: "+e.message;}
+}
+function listenLeaderboard(){
+  db.ref(root+"/leaderboard").on("value",s=>{
+    const arr=Object.values(s.val()||{}).sort((a,b)=>Number(a.rank)-Number(b.rank));
+    $("studentLeaderboard").innerHTML="<h3>Top 10 Students</h3>"+(arr.length?arr.map(x=>`${x.rank}. ${safe(x.name)} — ${Number(x.score||0)} points`).join("<br>"):"Leaderboard will appear after the organizer ends the quiz.");
+  });
+}
+</script>
+</body>
+</html>
