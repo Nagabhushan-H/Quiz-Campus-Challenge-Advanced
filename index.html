@@ -258,18 +258,16 @@ async function registerStudent(){
   $("joinButton").disabled=true;
   const profile={name,usn,branch,registeredAt:Date.now()};
   try{
-    const ref=db.ref(root+"/participants");
-    const result=await ref.transaction(current=>{
-      current=current||{};
-      if(current[me.uid])return current;
-      if(Object.keys(current).length>=80)return;
-      current[me.uid]=profile;return current;
-    });
-    if(!result.committed){alert("Registration is full. The maximum capacity is 80 students.");return;}
-    myProfile=result.snapshot.child(me.uid).val()||profile;
+    // Students may write only their own UID record under the current Firebase rules.
+    // Do not run a transaction on /participants: that requires parent-level write access.
+    await db.ref(root+"/participants/"+me.uid).set(profile);
+    myProfile=profile;
     $("studentWelcome").textContent="Welcome, "+safe(myProfile.name);
     show("studentRegister",false);show("studentArea",true);listenStudentQuiz();listenLeaderboard();listenEventReset();
-  }catch(e){alert("Registration failed: "+e.message);}
+  }catch(e){
+    console.error("Student registration failed:",e);
+    alert("Registration failed: "+e.message+". Check that Anonymous sign-in is enabled and the published rules allow this student's UID.");
+  }
   finally{$("joinButton").disabled=false;}
 }
 
