@@ -52,7 +52,18 @@ input,select{background:#0a192b;border:1px solid #3a5270;border-radius:11px;padd
 <p>Enter your details to join the quiz. No student login is required.</p>
 <input id="studentName" placeholder="Your full name" autocomplete="name">
 <input id="studentUSN" placeholder="USN">
-<input id="studentBranch" placeholder="Branch">
+<label for="studentBranch" class="small">Select your department</label>
+<select id="studentBranch" required>
+  <option value="" disabled selected>Choose your department</option>
+  <option value="AIML">AIML — Artificial Intelligence & Machine Learning</option>
+  <option value="CSE">CSE — Computer Science & Engineering</option>
+  <option value="ME">ME — Mechanical Engineering</option>
+  <option value="CIVIL">Civil — Civil Engineering</option>
+  <option value="ECE">ECE — Electronics & Communication Engineering</option>
+  <option value="EEE">EEE — Electrical & Electronics Engineering</option>
+  <option value="DS">DS — Data Science</option>
+  <option value="CYBER SECURITY">Cyber Security</option>
+</select>
 <button id="joinButton" onclick="registerStudent()">Join Quiz</button>
 </section>
 
