@@ -36,6 +36,39 @@ input,select{background:#0a192b;border:1px solid #3a5270;border-radius:11px;padd
 @media(max-width:760px){body{padding:8px}.site-header{gap:11px;flex-wrap:wrap}.brand-mark{width:48px;height:48px;flex-basis:48px;border-radius:14px}.edition-tag{margin-left:59px;margin-top:-8px}.brand-kicker{font-size:9px;letter-spacing:1.4px}.brand-subtitle{font-size:11px}main{padding:15px;border-radius:18px}.card{padding:16px}.dashboard-hero{padding:23px 16px}.metric{padding:14px}.score-tools input{max-width:none;width:100%}}
 @media print{.site-header,.status-strip{display:none!important}.certificate{box-shadow:none;margin:0 auto}}
 
+
+/* Visibility and mobile registration fixes */
+#studentRegister label[for="studentBranch"]{display:block!important;color:#f0d38b!important;font-weight:800;margin-top:12px}
+#studentBranch{display:block!important;width:100%!important;min-height:54px!important;background:#0a192b!important;color:#ffffff!important;border:1px solid #e5bd69!important;font-size:16px!important}
+#studentBranch option{background:#102541;color:#ffffff}
+.certificate{background:#fff!important;color:#17233b!important;opacity:1!important;filter:none!important}
+.certificate h1{color:#172b45!important;opacity:1!important;font-size:clamp(25px,4vw,38px)!important;font-weight:800!important}
+.certificate h2{color:#8a5b16!important;opacity:1!important;font-size:clamp(27px,5vw,40px)!important;font-weight:900!important}
+.certificate p{color:#26364b!important;opacity:1!important;font-size:clamp(15px,2.5vw,20px)!important}
+.certificateLogo{max-width:125px;max-height:125px}
+@media(max-width:600px){.certificate{padding:22px 14px!important;border-width:7px!important}.certificate h1{line-height:1.2}.certificate h2{overflow-wrap:anywhere}}
+
+/* Organizer portal: dedicated operations-console layout */
+#organizerArea{display:block;}
+#organizerArea>h2{margin:26px 0 14px;text-align:left;font-size:clamp(25px,3.5vw,34px);}
+#organizerArea .dashboard-hero{text-align:left;position:relative;overflow:hidden;padding:clamp(22px,4vw,38px);}
+#organizerArea .dashboard-hero:after{content:"LNS";position:absolute;right:24px;bottom:-25px;font-size:clamp(75px,14vw,150px);font-weight:950;letter-spacing:-10px;color:#ffffff0a;pointer-events:none;}
+#organizerArea .dashboard-hero h2{text-align:left;max-width:720px;}
+#organizerArea .dashboard-hero p{color:#d1deee;max-width:650px;}
+#organizerArea .metric{min-height:112px;}
+#organizerArea .card{position:relative;}
+#organizerArea .card>h3{font-size:18px;margin:0 0 12px;}
+#organizerArea .card>h3:before{content:"";display:inline-block;width:4px;height:18px;border-radius:4px;background:#e8bd63;margin-right:10px;vertical-align:-3px;}
+#organizerArea .card .small{line-height:1.55;}
+#organizerArea .reset-panel{border:1px solid #a64b5a;background:linear-gradient(145deg,#2a1b2b,#182238);}
+#organizerArea .reset-panel>h3:before{background:#e46c7b;}
+#organizerArea .reset-panel .reset-action{max-width:360px;}
+#organizerArea .control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+#organizerArea .control-grid button{margin:0;}
+#organizerArea .portal-label{display:inline-flex;align-items:center;gap:7px;color:#f0d38b;font-size:11px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:8px;}
+#organizerArea .portal-label:before{content:"";width:7px;height:7px;border-radius:50%;background:#68e0b0;box-shadow:0 0 10px #68e0b0;}
+@media(max-width:600px){#organizerArea .control-grid{grid-template-columns:1fr}#organizerArea .dashboard-hero{text-align:left}#organizerArea .dashboard-hero:after{right:8px;bottom:-12px;font-size:72px}}
+
 </style>
 </head>
 <body>
@@ -91,6 +124,7 @@ input,select{background:#0a192b;border:1px solid #3a5270;border-radius:11px;padd
 </section>
 
 <section id="organizerArea" class="hidden">
+<div class="portal-label">Authorized organizer workspace</div>
 <div class="dashboard-hero"><div class="eyebrow">Live competition control centre</div><h2>Quiz Campus Challenge Advanced</h2><div class="prize-value">₹30,000</div><p>Prize pool showcase · Track every participant · Celebrate excellence</p></div>
 <div class="metric-grid"><div class="metric"><span>Registered participants</span><strong id="metricParticipants">0</strong></div><div class="metric"><span>Participants scored</span><strong id="metricScored">0</strong></div><div class="metric"><span>Highest points</span><strong id="metricHighest">0</strong></div><div class="metric"><span>Average points</span><strong id="metricAverage">0</strong></div></div>
 <h2>Organizer Dashboard</h2>
@@ -108,11 +142,15 @@ input,select{background:#0a192b;border:1px solid #3a5270;border-radius:11px;padd
 </div>
 <div class="card"><h3>Question Bank</h3><div id="questionCounts"></div><div id="questionList"></div></div>
 <div class="card">
-<h3>Quiz Controls</h3><p id="adminProgress">No quiz started.</p>
-<button onclick="startQuiz()">Start / Restart Quiz</button><button onclick="nextQuestion()">Next Question</button>
-<button class="danger" onclick="endQuiz()">End Quiz and Publish Results</button>
-<button class="reset-action" onclick="resetQuiz()">Reset Quiz for New Event</button>
-<button class="secondary" onclick="organizerLogout()">Organizer Logout</button>
+<h3>Live Quiz Operations</h3><p id="adminProgress">No quiz started.</p>
+<div class="control-grid"><button onclick="startQuiz()">▶ Start / Restart Quiz</button><button onclick="nextQuestion()">Next Question →</button><button class="danger" onclick="endQuiz()">End Quiz & Publish Results</button><button class="secondary" onclick="organizerLogout()">Organizer Logout</button></div>
+<p class="small">Use the controls to manage the current live session. Starting again clears the previous answer submissions and feedback but keeps registered participants.</p>
+</div>
+<div class="card reset-panel">
+<h3>Reset Event & Clear Student Records</h3>
+<p><strong>This is the full event reset.</strong> It permanently deletes all registered student profiles, submissions, feedback, marks, points and the published Top 10 leaderboard. It also returns active student pages to fresh registration.</p>
+<p class="small">Your question bank, correct answer keys, organizer account, LNS branding and student QR link are preserved. The same QR code can be used for the next event.</p>
+<button class="reset-action" onclick="resetQuiz()">Reset Quiz & Delete All Student Records</button>
 </div>
 <div class="card"><h3>Registered Students</h3><div id="participantList"></div></div>
 <div class="card"><h3>🏆 Complete Participant Scoreboard</h3><p class="small">Every registered participant is listed here. Scores update live as answers are checked. The table is not limited to the top 10.</p><div class="score-tools"><input id="scoreSearch" type="search" placeholder="Search by student name or USN" oninput="renderAdminScores()"><span id="scoreCount">0 participants</span></div><div id="adminScores">Scores will appear when students answer questions.</div></div>
@@ -285,7 +323,7 @@ async function startQuiz(){
 }
 async function resetQuiz(){
   if(!isAdmin)return;
-  const accepted=confirm("RESET THIS EVENT?\n\nThis permanently clears all registered students, submissions, feedback, scores and the leaderboard. Questions, answer keys, organizer access, LNS branding and the student QR link will remain. Continue?");
+  const accepted=confirm("DELETE ALL EVENT STUDENT DATA?\n\nThis permanently deletes every student registration, submission, feedback record, score, point total and leaderboard entry.\n\nQuestions, answer keys, organizer access, LNS branding and the same student QR link will remain.\n\nContinue with permanent deletion?");
   if(!accepted)return;
   try{
     const version=Date.now();
