@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quiz Campus Challenge Advanced</title>
+<title>Quiz Campus Challenge | Institutional Edition</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase app library. Check internet connection and reload.'"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase authentication library. Check internet connection and reload.'"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase database library. Check internet connection and reload.'"></script>
@@ -19,12 +19,33 @@ button.secondary{background:#294361;color:#fff}button.danger{background:#a83242;
 .dashboard-hero{background:radial-gradient(circle at 85% 15%,#345078 0,#142c4d 35%,#0c1a30 75%);border:1px solid #496384;border-radius:20px;padding:25px;margin:16px 0;text-align:center}.dashboard-hero .eyebrow{color:#f0d38b;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}.dashboard-hero h2{font-size:clamp(25px,4vw,38px);margin:8px 0}.prize-value{font-size:clamp(34px,6vw,56px);font-weight:900;color:#f4d58a;line-height:1.1}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.metric{background:linear-gradient(145deg,#172f50,#10213a);border:1px solid #344e70;border-radius:15px;padding:16px}.metric span{display:block;color:#a9bad2;font-size:12px}.metric strong{display:block;font-size:27px;color:#fff;margin-top:5px}.table-wrap{overflow-x:auto;border:1px solid #314968;border-radius:12px}table{width:100%;border-collapse:collapse;min-width:850px;background:#0e2038}th{background:#203b5e;color:#f2d58e;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px}th,td{padding:12px 10px;border-bottom:1px solid #263d5a}td{color:#eaf1ff;font-size:14px}tbody tr:nth-child(even){background:#122944}.rank-pill{display:inline-block;background:#294665;color:#f4d58a;padding:4px 9px;border-radius:20px;font-weight:800}.score-total{color:#f4d58a;font-weight:900;font-size:16px}.score-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.score-tools input{max-width:340px}.score-tools span{color:#b7c7dc;font-size:13px}
 @media(max-width:760px){body{padding:7px}main{padding:14px;margin:8px auto}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-hero{padding:20px}.row{gap:5px}}
 @media print{body{background:#fff;padding:0}main>*:not(#studentArea){display:none!important}#studentQuiz,#studentLeaderboard,#studentResults{display:none!important}#certificateArea{display:block!important}.certificate button{display:none!important}}
+
+/* Institutional presentation refresh */
+:root{color-scheme:dark;--navy:#07111f;--panel:#101f34;--line:#263c58;--gold:#e8bd63;--muted:#a9bad0;--mint:#68e0b0}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 12% 0%,#17365a 0,transparent 34%),radial-gradient(ellipse at 95% 12%,#243d5c 0,transparent 28%),#060d18;padding:24px 16px;color:#edf4ff;min-height:100vh}
+main{max-width:1280px;background:linear-gradient(160deg,rgba(17,34,56,.98),rgba(8,20,36,.99));border:1px solid #314a68;border-radius:26px;padding:28px;box-shadow:0 28px 90px #0009}
+.site-header{display:flex;align-items:center;gap:16px;padding:10px 4px 22px;border-bottom:1px solid #2b405c;margin-bottom:18px;position:relative}
+.brand-mark{width:58px;height:58px;flex:0 0 58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#f5d98f,#b98532);color:#13243b;font-size:21px;font-weight:950;letter-spacing:-1px;box-shadow:0 8px 24px #d3a34a33}
+.brand-copy{min-width:0}.brand-kicker{margin:0 0 4px;color:#f0cf83;font-size:10px;font-weight:900;letter-spacing:2.2px;text-transform:uppercase}.brand-copy h1{margin:0;text-align:left;font-size:clamp(23px,4vw,34px);letter-spacing:-.8px}.brand-subtitle{margin:5px 0 0;color:#a9bad0;font-size:13px}.edition-tag{margin-left:auto;border:1px solid #526783;border-radius:999px;padding:8px 12px;color:#d8e4f4;font-size:9px;font-weight:900;letter-spacing:1.3px;white-space:nowrap;background:#152a43}
+.status-strip{display:flex;align-items:center;gap:9px;background:#0b192a;border:1px solid #263b55;border-radius:12px;padding:8px 13px;margin-bottom:20px}.status-strip .small{margin:0}.status-dot{width:8px;height:8px;border-radius:50%;background:#62d9a8;box-shadow:0 0 12px #62d9a8}
+section h2{letter-spacing:-.35px}h2{font-size:clamp(21px,3vw,29px)}h3{letter-spacing:.1px}
+.card,.metric{background:linear-gradient(145deg,#142a45,#0e1e32);border:1px solid #2d4664;box-shadow:0 10px 28px #0002}.card{padding:22px;border-radius:18px}.dashboard-hero{background:radial-gradient(circle at 82% 8%,#3c5a7d 0,#203e61 30%,#10243c 76%);border:1px solid #587393;box-shadow:0 18px 42px #0003;padding:32px}.dashboard-hero .eyebrow{letter-spacing:2.5px}.dashboard-hero h2{font-size:clamp(27px,4vw,40px);letter-spacing:-1px}.prize-value{ text-shadow:0 5px 24px #e9c36b33}
+.metric-grid{gap:14px}.metric{padding:19px;border-radius:17px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:72px;height:72px;border:1px solid #526b87;border-radius:50%;right:-28px;top:-32px;opacity:.4}.metric span{letter-spacing:.35px;text-transform:uppercase;font-weight:800;font-size:10px}.metric strong{font-size:clamp(25px,3vw,32px);letter-spacing:-.8px}
+input,select{background:#0a192b;border:1px solid #3a5270;border-radius:11px;padding:14px 15px;outline:none;transition:border .2s,box-shadow .2s}input:focus,select:focus{border-color:#e5bd69;box-shadow:0 0 0 3px #e5bd6922}button{border-radius:11px;padding:14px 17px;letter-spacing:.1px;transition:transform .15s,filter .15s,box-shadow .15s}button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 20px #0003}button:active{transform:translateY(0)}button.secondary{background:#294765;border:1px solid #49617d}.reset-action{background:linear-gradient(100deg,#8d3547,#bd4b58);color:white;border:1px solid #d16b78;font-weight:850}
+.option{border:1px solid #d0def2;border-radius:12px;margin:8px 0;padding:15px 17px;font-weight:700}.option:hover{background:#dce9ff}.questionItem{padding:15px 4px;border-bottom:1px solid #2d4562}.table-wrap{border-color:#344d6b}th{background:#203d5f}tbody tr:hover{background:#1a3553}.rank-pill{background:#354e6d}.certificate{max-width:850px;margin:24px auto;border:10px double #b58b3c;padding:36px;background:linear-gradient(135deg,#fff,#f7f1e3);box-shadow:0 18px 55px #0005}.certificate h1{color:#172b45;font-family:Georgia,serif;letter-spacing:1px}.certificate h2{color:#9b742b;font-family:Georgia,serif;font-size:34px}.certificate p{color:#34445b}.certificate button{max-width:220px}
+@media(max-width:760px){body{padding:8px}.site-header{gap:11px;flex-wrap:wrap}.brand-mark{width:48px;height:48px;flex-basis:48px;border-radius:14px}.edition-tag{margin-left:59px;margin-top:-8px}.brand-kicker{font-size:9px;letter-spacing:1.4px}.brand-subtitle{font-size:11px}main{padding:15px;border-radius:18px}.card{padding:16px}.dashboard-hero{padding:23px 16px}.metric{padding:14px}.score-tools input{max-width:none;width:100%}}
+@media print{.site-header,.status-strip{display:none!important}.certificate{box-shadow:none;margin:0 auto}}
+
 </style>
 </head>
 <body>
 <main>
-<h1>Quiz Campus Challenge Advanced</h1>
-<p id="status" class="small">Loading…</p>
+<header class="site-header">
+  <div class="brand-mark" aria-label="LNS">LNS</div>
+  <div class="brand-copy"><p class="brand-kicker">LNS · Academic Excellence Initiative</p><h1>Quiz Campus Challenge</h1><p class="brand-subtitle">An advanced inter-collegiate knowledge arena</p></div>
+  <div class="edition-tag">INSTITUTIONAL EDITION</div>
+</header>
+<div class="status-strip"><span class="status-dot"></span><p id="status" class="small">Loading…</p></div>
 
 <section id="studentRegister" class="hidden">
 <h2>Student Registration</h2>
@@ -79,6 +100,7 @@ button.secondary{background:#294361;color:#fff}button.danger{background:#a83242;
 <h3>Quiz Controls</h3><p id="adminProgress">No quiz started.</p>
 <button onclick="startQuiz()">Start / Restart Quiz</button><button onclick="nextQuestion()">Next Question</button>
 <button class="danger" onclick="endQuiz()">End Quiz and Publish Results</button>
+<button class="reset-action" onclick="resetQuiz()">Reset Quiz for New Event</button>
 <button class="secondary" onclick="organizerLogout()">Organizer Logout</button>
 </div>
 <div class="card"><h3>Registered Students</h3><div id="participantList"></div></div>
@@ -174,7 +196,7 @@ auth.onAuthStateChanged(async user=>{
   try{
     const snap=await db.ref(root+"/participants/"+user.uid).once("value");
     myProfile=snap.val();
-    if(myProfile){$("studentWelcome").textContent="Welcome, "+safe(myProfile.name);show("studentArea",true);show("studentRegister",false);listenStudentQuiz();listenLeaderboard();}
+    if(myProfile){$("studentWelcome").textContent="Welcome, "+safe(myProfile.name);show("studentArea",true);show("studentRegister",false);listenStudentQuiz();listenLeaderboard();listenEventReset();}
     else{show("studentRegister",true);show("studentArea",false);}
   }catch(err){$("status").textContent="Could not load student profile: "+err.message;}
 });
@@ -186,10 +208,19 @@ async function registerStudent(){
   const name=$("studentName").value.trim(),usn=$("studentUSN").value.trim(),branch=$("studentBranch").value.trim();
   if(!name||!usn||!branch){alert("Please enter your name, USN and branch.");return;}
   $("joinButton").disabled=true;
+  const profile={name,usn,branch,registeredAt:Date.now()};
   try{
-    await db.ref(root+"/participants/"+me.uid).set({name,usn,branch,registeredAt:Date.now()});
-    myProfile={name,usn,branch};$("studentWelcome").textContent="Welcome, "+name;
-    show("studentRegister",false);show("studentArea",true);listenStudentQuiz();listenLeaderboard();
+    const ref=db.ref(root+"/participants");
+    const result=await ref.transaction(current=>{
+      current=current||{};
+      if(current[me.uid])return current;
+      if(Object.keys(current).length>=80)return;
+      current[me.uid]=profile;return current;
+    });
+    if(!result.committed){alert("Registration is full. The maximum capacity is 80 students.");return;}
+    myProfile=result.snapshot.child(me.uid).val()||profile;
+    $("studentWelcome").textContent="Welcome, "+safe(myProfile.name);
+    show("studentRegister",false);show("studentArea",true);listenStudentQuiz();listenLeaderboard();listenEventReset();
   }catch(e){alert("Registration failed: "+e.message);}
   finally{$("joinButton").disabled=false;}
 }
@@ -241,6 +272,31 @@ async function startQuiz(){
     window.submittedQuestions={};resultsShown=false;
   }catch(e){alert("Could not start quiz: "+e.message);}
 }
+async function resetQuiz(){
+  if(!isAdmin)return;
+  const accepted=confirm("RESET THIS EVENT?\n\nThis permanently clears all registered students, submissions, feedback, scores and the leaderboard. Questions, answer keys, organizer access, LNS branding and the student QR link will remain. Continue?");
+  if(!accepted)return;
+  try{
+    const version=Date.now();
+    await db.ref(root).update({participants:null,submissions:null,feedback:null,leaderboard:null,quizState:null,eventVersion:version});
+    alert("Event reset successfully. The same student QR link is ready for the next event.");
+  }catch(e){alert("Reset failed: "+e.message+". Check organizer database permissions.");}
+}
+
+function listenEventReset(){
+  if(!me||isAdmin)return;
+  let first=true,known=null;
+  db.ref(root+"/eventVersion").on("value",snap=>{
+    const value=snap.val();
+    if(first){first=false;known=value;return;}
+    if(value!==known&&value!==null){
+      known=value;clearInterval(timerInterval);myProfile=null;currentState=null;feedbackCache={};window.submittedQuestions={};resultsShown=false;
+      show("studentArea",false);show("studentRegister",true);$("studentName").value="";$("studentUSN").value="";$("studentBranch").value="";
+      $("status").textContent="A new quiz event is ready. Please register again.";
+    }
+  });
+}
+
 async function nextQuestion(){
   if(!isAdmin)return;
   try{
