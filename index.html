@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-<head> 
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quiz Campus Challenge Advanced</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase app library. Check internet connection and reload.'"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase authentication library. Check internet connection and reload.'"></script> 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase authentication library. Check internet connection and reload.'"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="document.getElementById('status').textContent='Cannot load Firebase database library. Check internet connection and reload.'"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef3fb;margin:0;padding:16px;color:#17233b}
@@ -97,9 +97,10 @@ const firebaseConfig = {
 const ORGANIZER_UID = "JQjafS3fv2dZVvo9xexSXwUnw4S2";
 const ORGANIZER_MODE = new URLSearchParams(location.search).get("mode") === "organizer";
 document.getElementById("status").textContent="Starting student/organizer session…";
-if(typeof firebase === "undefined"){document.getElementById("status").textContent="Firebase library did not load. Check internet connection, disable content blockers, and reload.";throw new Error("Firebase SDK unavailable");}
-firebase.initializeApp(firebaseConfig);
+if(typeof firebase === "undefined" || typeof firebase.initializeApp !== "function" || typeof firebase.auth !== "function" || typeof firebase.database !== "function"){document.getElementById("status").textContent="Firebase SDK did not load completely. Check internet connection and reload.";throw new Error("Firebase SDK unavailable or incomplete");}
+try { firebase.initializeApp(firebaseConfig); } catch(initError) { document.getElementById("status").textContent="Firebase setup error: "+initError.message; throw initError; }
 const auth=firebase.auth(), db=firebase.database(), root="advancedQuiz";
+window.addEventListener("error", function(event){ const el=document.getElementById("status"); if(el && el.textContent.includes("Loading")) el.textContent="Page script error: "+(event.message||"Unknown JavaScript error"); });
 let me=null,isAdmin=false,myProfile=null,questions={},answerKeys={},editingId=null;
 let currentState=null,timerInterval=null,submissionRef=null,feedbackCache={},authBusy=false;
 const $=id=>document.getElementById(id);
@@ -317,15 +318,4 @@ function listenStudentQuiz(){
   db.ref(root+"/quizState").on("value",s=>{currentState=s.val();renderStudentQuestion();});
   db.ref(root+"/feedback/"+me.uid).on("value",s=>{
     feedbackCache=s.val()||{};renderStudentFeedback();
-    if(currentState&&currentState.status==="ended")showStudentResults();
-  });
-}
-function renderStudentQuestion(){
-  if(!myProfile)return;
-  if(!currentState){$("questionText").textContent="Waiting for organizer to start…";return;}
-  if(currentState.status==="ended"){showStudentResults();return;}
-  if(currentState.status!=="running"){
-    $("questionText").textContent="Waiting for organizer to start…";$("options").innerHTML="";$("timer").textContent="";return;
-  }
-  const qid=currentState.currentQuestionId;
-  db.ref(root+"/questions/"+qid).o
+    if(currentState&&currentState.status==="ended")showStudent
