@@ -134,6 +134,13 @@ function disconnectStudentListeners(){
  if(activeQuestionRef){activeQuestionRef.off();activeQuestionRef=null;}
 }
 async function init(){
+ // Bind the organizer form immediately, before any Firebase/network checks.
+ // This ensures the button always responds and reports a useful error if Firebase is unavailable.
+ const organizerForm=$("organizerForm");
+ if(organizerForm && !organizerForm.dataset.loginBound){
+  organizerForm.dataset.loginBound="true";
+  organizerForm.addEventListener("submit",loginOrganizer);
+ }
  setStatus("Website loaded. Starting secure connection…");
  if(!navigator.onLine){setStatus("You are offline. Connect to the internet and reload this page.");return;}
  if(!window.firebase){setStatus("Firebase SDK did not load. Check your connection, disable content blockers for this site, and reload.");return;}
@@ -144,8 +151,6 @@ async function init(){
  }catch(e){setStatus("Firebase initialization failed: "+(e&&e.message?e.message:String(e)));return;}
  if(ORGANIZER_MODE){show("organizerLogin",true);show("organizerArea",false);show("studentRegister",false);show("studentArea",false);}
  else{show("organizerLogin",false);show("organizerArea",false);}
- const form=$("organizerForm");
- if(form)form.addEventListener("submit",loginOrganizer);
  setStatus("Firebase loaded. Checking secure sign-in…");
  let authStateReceived=false;
  const authWait=setTimeout(()=>{
@@ -160,9 +165,12 @@ async function init(){
 }
 
 async function loginOrganizer(e){
- e.preventDefault();
+ if(e){e.preventDefault();e.stopPropagation();}
  if(!ORGANIZER_MODE){setStatus("Open the organizer URL to sign in.");return;}
- const button=$("loginButton");button.disabled=true;button.textContent="Signing in…";
+ const button=$("loginButton");
+ if(!auth){setStatus("Firebase is not ready. Reload the page and check your internet connection. If this continues, Firebase SDK scripts may be blocked.");return;}
+ if(button){button.disabled=true;button.textContent="Signing in…";}
+ setStatus("Contacting Firebase Authentication…");
  try{
   const result=await auth.signInWithEmailAndPassword($("adminEmail").value.trim(),$("adminPassword").value);
   const signedInUid=result.user.uid;
@@ -176,7 +184,7 @@ async function loginOrganizer(e){
  }catch(err){
   setStatus("Organizer login failed: "+err.message);
   alert("Organizer login failed: "+err.message);
- }finally{button.disabled=false;button.textContent="Login as Organizer";}
+ }finally{if(button){button.disabled=false;button.textContent="Login as Organizer";}}
 }
 async function handleAuthState(user){
  me=user;
