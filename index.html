@@ -134,17 +134,23 @@ function disconnectStudentListeners(){
  if(activeQuestionRef){activeQuestionRef.off();activeQuestionRef=null;}
 }
 async function init(){
- if(!window.firebase){setStatus("Firebase libraries did not load. Check internet and reload.");return;}
+ // Do not block mobile startup while requesting an explicit persistence mode.
+ // Firebase Auth uses browser-local persistence by default in supported browsers.
+ if(!window.firebase){setStatus("Firebase libraries did not load. Check your internet connection, then reload.");return;}
  try{
   app=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
-  auth=firebase.auth();db=firebase.database();
-  // Keep the organizer sign-in session across page reloads in the same browser.
-  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
- }catch(e){setStatus("Firebase initialization failed: "+e.message);return;}
+  auth=firebase.auth();
+  db=firebase.database();
+ }catch(e){setStatus("Firebase initialization failed: "+(e&&e.message?e.message:String(e)));return;}
  if(ORGANIZER_MODE){show("organizerLogin",true);show("organizerArea",false);show("studentRegister",false);show("studentArea",false);}
  else{show("organizerLogin",false);show("organizerArea",false);}
  $("organizerForm").addEventListener("submit",loginOrganizer);
- auth.onAuthStateChanged(handleAuthState,err=>setStatus("Authentication state error: "+err.message));
+ setStatus("Firebase loaded. Checking secure sign-in…");
+ try{
+  auth.onAuthStateChanged(user=>{
+   Promise.resolve(handleAuthState(user)).catch(e=>setStatus("Account setup failed: "+(e&&e.message?e.message:String(e))));
+  },err=>setStatus("Authentication connection error: "+(err&&err.message?err.message:String(err))));
+ }catch(e){setStatus("Could not start Firebase sign-in: "+(e&&e.message?e.message:String(e)));}
 }
 async function loginOrganizer(e){
  e.preventDefault();
