@@ -19,7 +19,7 @@ main{max-width:1320px;margin:16px auto;padding:clamp(14px,3vw,34px);border:1px s
 .status{display:flex;align-items:center;gap:9px;margin:17px 0;padding:11px 14px;border:1px solid #2b435d;border-radius:12px;background:#091a2c;color:#b8cbe0;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
 h2{font-size:clamp(22px,3vw,31px);margin:10px 0 16px}h3{margin:0 0 12px;color:var(--gold)}p{line-height:1.55}.small{font-size:12px;color:var(--muted)}
 .card{margin:15px 0;padding:clamp(16px,2.5vw,25px);border:1px solid #2d4866;border-radius:18px;background:linear-gradient(145deg,#142d48,#0c1d31);box-shadow:0 10px 28px #0003}
-.hero{padding:clamp(22px,4vw,38px);border:1px solid #5a7898;border-radius:20px;background:radial-gradient(circle at 85% 5%,#426181,transparent 35%),linear-gradient(125deg,#183a5b,#10243c);text-align:left}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:2px}.hero h2{font-size:clamp(28px,4.5vw,44px);margin:9px 0}.prize{font-size:clamp(34px,6vw,58px);font-weight:950;color:var(--gold)}
+.hero{padding:clamp(22px,4vw,38px);border:1px solid #5a7898;border-radius:20px;background:radial-gradient(circle at 85% 5%,#426181,transparent 35%),linear-gradient(125deg,#183a5b,#10243c);text-align:left}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:2px}.hero h2{font-size:clamp(28px,4.5vw,44px);margin:9px 0}
 .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.metric{padding:17px;border:1px solid #3b5877;border-radius:15px;background:linear-gradient(145deg,#173452,#0d2036)}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.metric strong{display:block;margin-top:7px;font-size:clamp(23px,3vw,33px)}
 input,select,button{width:100%;padding:13px 14px;margin:7px 0;border:1px solid #385574;border-radius:11px;background:#081a2d;color:#f2f6ff;font:inherit}input:focus,select:focus{outline:2px solid #e9c36b66;border-color:var(--gold)}input::placeholder{color:#8fa5bd}
 button{border:0;background:linear-gradient(110deg,#d3a13d,#f4d98f);color:#17283e;font-weight:850;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}.secondary{background:linear-gradient(110deg,#1d4566,#2b6582);color:#fff;border:1px solid #47728d}.danger{background:linear-gradient(110deg,#8e3548,#c44f5f);color:#fff;border:1px solid #d66b7a}
@@ -54,7 +54,7 @@ nav{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:8px}nav a{
 </section>
 
 <section id="studentArea" class="hidden">
- <div class="hero"><div class="eyebrow">WELCOME TO LNS NEXUS</div><h2 id="studentWelcome">Welcome, participant</h2><p>Stay focused, answer quickly and accurately, and earn points.</p><div class="prize">₹30,000</div><p class="small">Competition prize pool · Subject to event terms</p></div>
+ <div class="hero"><div class="eyebrow">WELCOME TO LNS NEXUS</div><h2 id="studentWelcome">Welcome, participant</h2><p>Stay focused, answer quickly and accurately, and earn points.</p></div>
  <section id="studentWaiting" class="card"><h3>You're registered!</h3><p>The organizer has not started the quiz yet. Keep this page open. The quiz will appear automatically when it begins.</p></section>
  <section id="studentQuiz" class="card hidden"><div class="row"><div><span class="small">QUESTION</span><h3 id="questionNumber">1</h3></div><div style="text-align:right"><span class="small">TIME REMAINING</span><h3 id="timer">20 seconds</h3></div></div><p id="questionText"></p><div id="options"></div><div id="feedback"></div></section>
  <section id="studentResults" class="card hidden"><h2>Your Quiz Results</h2><div id="resultSummary"></div></section>
@@ -114,28 +114,49 @@ function disconnectStudentListeners(){
  ["quizState","leaderboard","eventVersion"].forEach(path=>db.ref(root+"/"+path).off());
  if(activeQuestionRef){activeQuestionRef.off();activeQuestionRef=null;}
 }
-function init(){
+async function init(){
  if(!window.firebase){setStatus("Firebase libraries did not load. Check internet and reload.");return;}
- try{app=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();}
- catch(e){setStatus("Firebase initialization failed: "+e.message);return;}
- if(ORGANIZER_MODE){show("organizerLogin",true);show("studentRegister",false);show("studentArea",false);}
+ try{
+  app=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();db=firebase.database();
+  // Keep the organizer sign-in session across page reloads in the same browser.
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ }catch(e){setStatus("Firebase initialization failed: "+e.message);return;}
+ if(ORGANIZER_MODE){show("organizerLogin",true);show("organizerArea",false);show("studentRegister",false);show("studentArea",false);}
  else{show("organizerLogin",false);show("organizerArea",false);}
  $("organizerForm").addEventListener("submit",loginOrganizer);
- auth.onAuthStateChanged(handleAuthState);
+ auth.onAuthStateChanged(handleAuthState,err=>setStatus("Authentication state error: "+err.message));
 }
 async function loginOrganizer(e){
- e.preventDefault();if(!ORGANIZER_MODE){alert("Open the organizer URL to sign in.");return;}
- $("loginButton").disabled=true;$("loginButton").textContent="Signing in…";
- try{const result=await auth.signInWithEmailAndPassword($("adminEmail").value.trim(),$("adminPassword").value);if(result.user.uid!==ORGANIZER_UID){await auth.signOut();alert("This account is not authorized as the organizer.");}}
- catch(err){alert("Organizer login failed: "+err.message);setStatus("Organizer login failed");}
- finally{$("loginButton").disabled=false;$("loginButton").textContent="Login as Organizer";}
+ e.preventDefault();
+ if(!ORGANIZER_MODE){setStatus("Open the organizer URL to sign in.");return;}
+ const button=$("loginButton");button.disabled=true;button.textContent="Signing in…";
+ try{
+  const result=await auth.signInWithEmailAndPassword($("adminEmail").value.trim(),$("adminPassword").value);
+  const signedInUid=result.user.uid;
+  if(signedInUid!==ORGANIZER_UID){
+   setStatus("Signed in, but this Firebase account is not authorized. Account UID: "+signedInUid+". Expected UID: "+ORGANIZER_UID);
+   await auth.signOut();
+   return;
+  }
+  // onAuthStateChanged will reveal the organizer dashboard for the authorized UID.
+  setStatus("Organizer authenticated. Opening dashboard…");
+ }catch(err){
+  setStatus("Organizer login failed: "+err.message);
+  alert("Organizer login failed: "+err.message);
+ }finally{button.disabled=false;button.textContent="Login as Organizer";}
 }
 async function handleAuthState(user){
  me=user;
  if(ORGANIZER_MODE){
-  if(user&&user.uid!==ORGANIZER_UID){await auth.signOut();return;}
-  isAdmin=!!user&&user.uid===ORGANIZER_UID;show("organizerLogin",!isAdmin);show("organizerArea",isAdmin);show("studentRegister",false);show("studentArea",false);
-  setStatus(isAdmin?"Organizer account connected":"Organizer login required");
+  if(user&&user.uid!==ORGANIZER_UID){
+   isAdmin=false;show("organizerArea",false);show("organizerLogin",true);
+   setStatus("This account is not authorized. Signed-in UID: "+user.uid+". Expected UID: "+ORGANIZER_UID);
+   await auth.signOut();return;
+  }
+  isAdmin=!!user&&user.uid===ORGANIZER_UID;
+  show("organizerLogin",!isAdmin);show("organizerArea",isAdmin);show("studentRegister",false);show("studentArea",false);
+  setStatus(isAdmin?"Organizer account connected — dashboard ready":"Organizer login required");
   if(isAdmin){listenQuestions();listenParticipants();listenAdminQuizState();}
   return;
  }
