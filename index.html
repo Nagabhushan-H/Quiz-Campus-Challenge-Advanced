@@ -141,16 +141,25 @@ async function init(){
   organizerForm.dataset.loginBound="true";
   organizerForm.addEventListener("submit",loginOrganizer);
  }
- setStatus("Website loaded. Starting secure connection…");
- if(!navigator.onLine){setStatus("You are offline. Connect to the internet and reload this page.");return;}
- if(!window.firebase){setStatus("Firebase SDK did not load. Check your connection, disable content blockers for this site, and reload.");return;}
+ // Reveal the correct page immediately. Do not hide the organizer form
+ // just because Firebase is slow or its SDK has not loaded yet.
+ if(ORGANIZER_MODE){
+  show("organizerLogin",true);
+  show("organizerArea",false);
+  show("studentRegister",false);
+  show("studentArea",false);
+ }else{
+  show("organizerLogin",false);
+  show("organizerArea",false);
+ }
+ setStatus("Organizer login is ready. Connecting securely…");
+ if(!navigator.onLine){setStatus("You are offline. The organizer login form is available, but sign-in needs internet.");return;}
+ if(!window.firebase){setStatus("Organizer login is visible, but Firebase SDK did not load. Check internet/content blockers, then reload.");return;}
  try{
   app=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();
   db=firebase.database();
  }catch(e){setStatus("Firebase initialization failed: "+(e&&e.message?e.message:String(e)));return;}
- if(ORGANIZER_MODE){show("organizerLogin",true);show("organizerArea",false);show("studentRegister",false);show("studentArea",false);}
- else{show("organizerLogin",false);show("organizerArea",false);}
  setStatus("Firebase loaded. Checking secure sign-in…");
  let authStateReceived=false;
  const authWait=setTimeout(()=>{
