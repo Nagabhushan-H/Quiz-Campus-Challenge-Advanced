@@ -12,7 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#050d19;--panel:#10243a;--panel2:#142d49;--line:#304c6b;--gold:#f1cb78;--cyan:#76d9e8;--mint:#6be0b2;--muted:#a9bdd3;--red:#ff8792}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;padding:18px;background:radial-gradient(ellipse at 10% 0%,#173c5b 0,transparent 35%),radial-gradient(ellipse at 95% 10%,#5c4523 0,transparent 25%),var(--bg);color:#eef5ff;font:15px Inter,"Segoe UI",Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:18px;overflow-x:hidden;background:radial-gradient(ellipse at 10% 0%,#173c5b 0,transparent 35%),radial-gradient(ellipse at 95% 10%,#5c4523 0,transparent 25%),var(--bg);color:#eef5ff;font:15px Inter,"Segoe UI",Arial,sans-serif;min-height:100vh}
 main{max-width:1320px;margin:16px auto;padding:clamp(14px,3vw,34px);border:1px solid #314c69;border-radius:24px;background:linear-gradient(145deg,#10243aF5,#081729F7);box-shadow:0 25px 80px #0008}
 .site-header{display:flex;align-items:center;gap:15px;padding:10px 4px 22px;border-bottom:1px solid #2c4561}
 .brand-mark{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#ffe6a1,#d5a13c);color:#14263c;font-weight:1000;font-size:23px;box-shadow:0 8px 28px #d5a13c44}
@@ -22,7 +22,7 @@ h2{font-size:clamp(22px,3vw,31px);margin:10px 0 16px}h3{margin:0 0 12px;color:va
 .card{margin:15px 0;padding:clamp(16px,2.5vw,25px);border:1px solid #2d4866;border-radius:18px;background:linear-gradient(145deg,#142d48,#0c1d31);box-shadow:0 10px 28px #0003}
 .hero{padding:clamp(22px,4vw,38px);border:1px solid #5a7898;border-radius:20px;background:radial-gradient(circle at 85% 5%,#426181,transparent 35%),linear-gradient(125deg,#183a5b,#10243c);text-align:left}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:2px}.hero h2{font-size:clamp(28px,4.5vw,44px);margin:9px 0}
 .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.metric{padding:17px;border:1px solid #3b5877;border-radius:15px;background:linear-gradient(145deg,#173452,#0d2036)}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.metric strong{display:block;margin-top:7px;font-size:clamp(23px,3vw,33px)}
-input,select,button{width:100%;padding:13px 14px;margin:7px 0;border:1px solid #385574;border-radius:11px;background:#081a2d;color:#f2f6ff;font:inherit}input:focus,select:focus{outline:2px solid #e9c36b66;border-color:var(--gold)}input::placeholder{color:#8fa5bd}
+input,select,button{width:100%;min-width:0;padding:13px 14px;margin:7px 0;border:1px solid #385574;border-radius:11px;background:#081a2d;color:#f2f6ff;font:inherit}input:focus,select:focus{outline:2px solid #e9c36b66;border-color:var(--gold)}input::placeholder{color:#8fa5bd}
 button{border:0;background:linear-gradient(110deg,#d3a13d,#f4d98f);color:#17283e;font-weight:850;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}.secondary{background:linear-gradient(110deg,#1d4566,#2b6582);color:#fff;border:1px solid #47728d}.danger{background:linear-gradient(110deg,#8e3548,#c44f5f);color:#fff;border:1px solid #d66b7a}
 .row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.hidden{display:none!important}.good{color:var(--mint);font-weight:800}.bad{color:var(--red);font-weight:800}
 nav{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:8px}nav a{flex:0 0 auto;padding:10px 13px;border:1px solid #34516e;border-radius:10px;background:#132c46;color:#dce9f6;text-decoration:none;font-size:12px;font-weight:800}
@@ -30,7 +30,7 @@ nav{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:8px}nav a{
 .option{background:#eaf2ff;color:#183b5b;text-align:left;border:1px solid #cbd9ea;font-weight:750}.option:hover{background:#d6e7ff}
 .table-wrap{overflow-x:auto;border:1px solid #334f6e;border-radius:12px}table{width:100%;min-width:780px;border-collapse:collapse;background:#0b1c30}th,td{text-align:left;padding:12px;border-bottom:1px solid #2a425d}th{background:#1b3a58;color:var(--gold);font-size:11px;text-transform:uppercase}td{font-size:13px}tbody tr:nth-child(even){background:#102840}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#294866;color:var(--gold);font-weight:850}
 .question-item{padding:13px 2px;border-bottom:1px solid #2e4864;line-height:1.5}.question-item .row{max-width:360px}.certificate{max-width:900px;margin:18px auto;padding:14px;background:#fff;color:#172b45;border:2px solid #bd984d;box-shadow:0 15px 45px #0005}.cert-frame{min-height:540px;padding:clamp(22px,5vw,55px);border:5px double #b58a36;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#fff,#faf5e8)}.cert-logo{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe8aa,#bd8b34);color:#14263c;font-weight:1000;font-size:24px}.cert-brand{font-family:Georgia,serif;font-size:23px;letter-spacing:3px;margin-top:10px}.cert-eyebrow{margin-top:25px;color:#98712c;font-size:12px;letter-spacing:4px;font-weight:900}.cert-frame h1{font-family:Georgia,serif;color:#172b45;font-size:clamp(32px,5vw,52px);letter-spacing:2px}.cert-name{font:clamp(28px,4vw,43px) Georgia,serif;color:#a27627;border-bottom:1px solid #d7c18e;padding:0 15px 10px;overflow-wrap:anywhere}.cert-frame p{color:#526176}.cert-footer{display:flex;justify-content:space-between;gap:20px;width:100%;margin-top:auto;padding-top:40px;color:#35465a;font-size:12px}.cert-actions{display:flex;gap:10px;flex-wrap:wrap}.cert-actions button{width:auto;flex:1}
-@media(max-width:760px){body{padding:6px}main{margin:6px auto;padding:13px;border-radius:18px}.site-header{gap:10px;flex-wrap:wrap}.brand-mark{width:49px;height:49px;flex-basis:49px;font-size:18px}.brand-kicker{font-size:8px;letter-spacing:1.2px}.brand-copy h1{font-size:25px}.brand-subtitle{font-size:10px}.edition{margin-left:59px;margin-top:-7px;font-size:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:5px}.cert-frame{min-height:570px;padding:20px 12px}.cert-footer{font-size:9px}}
+@media(max-width:760px){body{padding:6px} .table-wrap{max-width:100%;} .row{flex-wrap:wrap}.row>*{flex:1 1 100%;} .cert-actions button{flex:1 1 100%;}main{margin:6px auto;padding:13px;border-radius:18px}.site-header{gap:10px;flex-wrap:wrap}.brand-mark{width:49px;height:49px;flex-basis:49px;font-size:18px}.brand-kicker{font-size:8px;letter-spacing:1.2px}.brand-copy h1{font-size:25px}.brand-subtitle{font-size:10px}.edition{margin-left:59px;margin-top:-7px;font-size:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:5px}.cert-frame{min-height:570px;padding:20px 12px}.cert-footer{font-size:9px}}
 @media print{body{background:#fff;padding:0}main{margin:0;padding:0;border:0;box-shadow:none;background:#fff}main>*:not(#studentArea){display:none!important}#studentArea>*:not(#certificateArea){display:none!important}#certificateArea{display:block!important}.cert-actions,.status,.site-header{display:none!important}.certificate{box-shadow:none;margin:0;border:0}.cert-frame{min-height:95vh}}
 
 /* Student-facing prize-pool display intentionally removed. */
@@ -134,9 +134,9 @@ function disconnectStudentListeners(){
  if(activeQuestionRef){activeQuestionRef.off();activeQuestionRef=null;}
 }
 async function init(){
- // Do not block mobile startup while requesting an explicit persistence mode.
- // Firebase Auth uses browser-local persistence by default in supported browsers.
- if(!window.firebase){setStatus("Firebase libraries did not load. Check your internet connection, then reload.");return;}
+ setStatus("Website loaded. Starting secure connection…");
+ if(!navigator.onLine){setStatus("You are offline. Connect to the internet and reload this page.");return;}
+ if(!window.firebase){setStatus("Firebase SDK did not load. Check your connection, disable content blockers for this site, and reload.");return;}
  try{
   app=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();
@@ -144,14 +144,21 @@ async function init(){
  }catch(e){setStatus("Firebase initialization failed: "+(e&&e.message?e.message:String(e)));return;}
  if(ORGANIZER_MODE){show("organizerLogin",true);show("organizerArea",false);show("studentRegister",false);show("studentArea",false);}
  else{show("organizerLogin",false);show("organizerArea",false);}
- $("organizerForm").addEventListener("submit",loginOrganizer);
+ const form=$("organizerForm");
+ if(form)form.addEventListener("submit",loginOrganizer);
  setStatus("Firebase loaded. Checking secure sign-in…");
+ let authStateReceived=false;
+ const authWait=setTimeout(()=>{
+  if(!authStateReceived)setStatus("Firebase is loaded, but sign-in is taking too long. Check that this domain is authorized in Firebase Authentication and that Anonymous sign-in is enabled for students.");
+ },18000);
  try{
   auth.onAuthStateChanged(user=>{
+   authStateReceived=true;clearTimeout(authWait);
    Promise.resolve(handleAuthState(user)).catch(e=>setStatus("Account setup failed: "+(e&&e.message?e.message:String(e))));
-  },err=>setStatus("Authentication connection error: "+(err&&err.message?err.message:String(err))));
- }catch(e){setStatus("Could not start Firebase sign-in: "+(e&&e.message?e.message:String(e)));}
+  },err=>{authStateReceived=true;clearTimeout(authWait);setStatus("Authentication connection error: "+(err&&err.message?err.message:String(err)));});
+ }catch(e){clearTimeout(authWait);setStatus("Could not start Firebase sign-in: "+(e&&e.message?e.message:String(e)));}
 }
+
 async function loginOrganizer(e){
  e.preventDefault();
  if(!ORGANIZER_MODE){setStatus("Open the organizer URL to sign in.");return;}
@@ -380,7 +387,14 @@ async function resetQuiz(){
  catch(e){alert("Reset failed: "+e.message);}
 }
 async function organizerLogout(){try{await auth.signOut();location.href=location.pathname+"?mode=organizer";}catch(e){alert(e.message);}}
-document.addEventListener("DOMContentLoaded",init);
+window.addEventListener("offline",()=>setStatus("Internet connection lost. Reconnect and reload the page."));
+window.addEventListener("online",()=>setStatus("Internet restored. Reload the page to reconnect securely."));
+window.addEventListener("error",event=>{
+ const target=event.target;
+ if(target&&target.tagName==="SCRIPT"&&/firebase|gstatic/i.test(target.src||""))setStatus("A Firebase library could not be downloaded. Check your mobile network or browser content blocker.");
+ else if(event.message)setStatus("Website script error: "+event.message);
+},true);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 
 // Premium Lucide icon enhancement for navigation, dashboard widgets and actions.
 function enhancePremiumUI(){
